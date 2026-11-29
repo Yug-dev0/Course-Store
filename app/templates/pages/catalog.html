@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Catalog{% endblock %}
+
+{% block content %}
+{% set categories = courses | map(attribute='category') | select | unique | sort | list %}
+<section class="catalog-shell fade-in">
+  <div class="catalog-header">
+    <div>
+      <h1 class="section-title" style="font-size: clamp(1.5rem, 2.5vw, 1.85rem);">Course Catalog</h1>
+      <p class="section-subtitle">
+        Showing <span id="catalogCount" class="tabular font-semibold" style="color:var(--text);">{{ courses | length }}</span>
+        courses across {{ categories | length }} disciplines
+      </p>
+    </div>
+    <a href="/paths" class="section-link">View guided paths →</a>
+  </div>
+
+  <div class="catalog-layout">
+    <aside class="catalog-sidebar" aria-label="Course filters">
+      <div>
+        <div class="catalog-filter-group-title">Keyword</div>
+        <div class="catalog-search-box">
+          <span class="catalog-search-icon" aria-hidden="true">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input type="search" id="catalogSearch" placeholder="Title, skill, instructor…" aria-label="Filter catalog">
+        </div>
+      </div>
+
+      <div>
+        <div class="catalog-filter-group-title">Level</div>
+        <div class="catalog-filter-list" id="levelFilters" aria-label="Filter by difficulty level">
+          <button type="button" class="filter-btn level-btn active" data-level="all">All Levels</button>
+          <button type="button" class="filter-btn level-btn" data-level="Beginner">Beginner</button>
+          <button type="button" class="filter-btn level-btn" data-level="Intermediate">Intermediate</button>
+          <button type="button" class="filter-btn level-btn" data-level="Advanced">Advanced</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="catalog-filter-group-title">Discipline</div>
+        <div class="catalog-filter-list catalog-cat-scroll" id="filters" aria-label="Filter by category">
+          <button type="button" class="filter-btn active" data-filter="all">
+            <span>All Categories</span>
+            <span class="mono text-xs">{{ courses | length }}</span>
+          </button>
+          {% for cat in categories %}
+            {% set cat_count = courses | selectattr('category', 'equalto', cat) | list | length %}
+            <button type="button" class="filter-btn" data-filter="{{ cat }}">
+              <span>{{ cat }}</span>
+              <span class="mono text-xs">{{ cat_count }}</span>
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+
+    <div>
+      <div class="course-grid stagger" id="catalogGrid">
+        {% for course in courses %}
+          {% with course=course, source='catalog', owned=(course.id in owned_ids) %}
+            {% include "components/course_card.html" %}
+          {% endwith %}
+        {% else %}
+          <div class="empty-state">
+            <h3>No courses found</h3>
+            <p>Seed the catalog or check back soon.</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="empty-state" id="catalogNoMatches" hidden style="margin-top: var(--space-4);">
+        <h3>No matching courses</h3>
+        <p>Try clearing your keyword or selecting a broader category and level.</p>
+        <button type="button" class="btn btn-outline btn-sm" id="resetCatalogFilters">Reset filters</button>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/catalog.js?v={{ asset_v }}"></script>
+{% endblock %}

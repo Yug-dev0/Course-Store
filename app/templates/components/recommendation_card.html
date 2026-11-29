@@ -1,0 +1,160 @@
+{#
+  Expects: recommendation dict with:
+    narrative, product_ids (list), product_reasons (list), quality_score?, trigger_reason?, id?
+  CONSTRAINT: include at most ONCE per page.
+#}
+{% set show_chips = show_chips if show_chips is defined else true %}
+{% set empty_message = empty_message if empty_message is defined else "Explore a few courses and AURO World will synthesize your learning behavior into tailored recommendations here." %}
+{% set card_class = card_class if card_class is defined else "" %}
+{% set rec_id = recommendation.id if recommendation and recommendation.id is defined else 0 %}
+
+<div class="rec-side-card {{ card_class }}" data-recommendation-id="{{ rec_id }}">
+  <div class="rec-header">
+    <div class="rec-label">
+      <span class="status-indicator" aria-hidden="true"></span>
+      <span>AURO World Recommendation</span>
+    </div>
+    {% if recommendation and recommendation.narrative %}
+      <button type="button"
+              class="rec-dismiss-btn"
+              title="Dismiss recommendation"
+              aria-label="Dismiss recommendation"
+              data-recommendation-id="{{ rec_id }}">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    {% endif %}
+  </div>
+
+  <div class="rec-body">
+    <div class="rec-narrative" id="recNarrative">
+      {% if recommendation and recommendation.narrative %}
+        <div id="narrativeContent">{{ recommendation.narrative }}</div>
+      {% else %}
+        <p class="text-muted text-sm">{{ empty_message }}</p>
+      {% endif %}
+    </div>
+
+    {% if show_chips and recommendation and recommendation.product_ids %}
+    {% set reasons = recommendation.product_reasons if recommendation.product_reasons is defined else [] %}
+    {% set pids = recommendation.product_ids[:4] %}
+
+    <div class="rec-courses">
+      {% if pids|length > 0 %}
+      <div class="rec-primary">
+        <a href="/course/{{ pids[0] }}"
+           class="rec-primary-btn"
+           data-recommendation-id="{{ rec_id }}"
+           data-product-id="{{ pids[0] }}">
+          <span>Open top match</span>
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        {% if reasons and reasons|length > 0 and reasons[0] %}
+          <span class="rec-reason-chip primary-reason">{{ reasons[0] }}</span>
+        {% endif %}
+        {% set fit_pct = ((fit_scores.get(pids[0]) * 100) | round | int) if fit_scores and fit_scores.get(pids[0]) is not none else none %}
+        {% if fit_pct is not none %}
+          <span class="badge badge-cyan tabular">{{ fit_pct }}% fit</span>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if pids|length > 1 %}
+      <div class="rec-secondary-row">
+        {% for pid in pids[1:] %}
+        <div class="rec-secondary">
+          <a href="/course/{{ pid }}"
+             class="rec-secondary-btn"
+             data-recommendation-id="{{ rec_id }}"
+             data-product-id="{{ pid }}">
+            View course
+          </a>
+          {% set idx = loop.index0 + 1 %}
+          {% if reasons and idx < reasons|length and reasons[idx] %}
+            <span class="rec-reason-chip">{{ reasons[idx] }}</span>
+          {% endif %}
+          {% set fit_pct = ((fit_scores.get(pid) * 100) | round | int) if fit_scores and fit_scores.get(pid) is not none else none %}
+          {% if fit_pct is not none %}
+            <span class="badge badge-cyan tabular">{{ fit_pct }}% fit</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if recommendation and (recommendation.quality_score is defined or recommendation.trigger_reason is defined) %}
+  <div class="rec-status-badges">
+    {% if recommendation.quality_score is defined and recommendation.quality_score is not none %}
+      <span class="badge badge-cyan tabular">Quality score {{ recommendation.quality_score }}</span>
+    {% endif %}
+    {% if recommendation.trigger_reason %}
+      <span class="badge">{{ recommendation.trigger_reason | replace('_', ' ') }}</span>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function handleRecommendationClick(el) {
+    var recId = el.getAttribute('data-recommendation-id');
+    var prodId = el.getAttribute('data-product-id');
+    if (window.trackRecommendationClick) {
+      window.trackRecommendationClick(recId, prodId);
+    }
+  }
+
+  function handleRecommendationDismiss(el) {
+    var recId = el.getAttribute('data-recommendation-id');
+    if (window.trackRecommendationDismiss) {
+      window.trackRecommendationDismiss(recId);
+    }
+    fetch('/api/recommendations/dismiss/' + recId, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'X-CSRF-Token': (function () {
+          try {
+            var m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+            return m ? decodeURIComponent(m[1]) : '';
+          } catch (e) {
+            return '';
+          }
+        })()
+      }
+    }).catch(function () {});
+    var card = el.closest('.rec-side-card');
+    if (card) {
+      card.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(-4px)';
+      setTimeout(function () { card.style.display = 'none'; }, 250);
+    }
+  }
+
+  window.handleRecommendationClick = handleRecommendationClick;
+  window.handleRecommendationDismiss = handleRecommendationDismiss;
+
+  function bindRecommendationCard() {
+    document.querySelectorAll('.rec-dismiss-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () { handleRecommendationDismiss(btn); });
+    });
+    document.querySelectorAll('.rec-primary-btn, .rec-secondary-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () { handleRecommendationClick(btn); });
+    });
+  }
+
+  if (!window.__auraRecCardBound) {
+    window.__auraRecCardBound = true;
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindRecommendationCard);
+    } else {
+      bindRecommendationCard();
+    }
+  }
+})();
+</script>

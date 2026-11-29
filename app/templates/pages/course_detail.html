@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+{% set meta = course.metadata_json if course.metadata_json is mapping else {} %}
+{% set instructor = meta.get('instructor_name', '') if meta else '' %}
+{% set instructor_bio = meta.get('instructor_bio', '') if meta else '' %}
+{% set learner_count = meta.get('learner_count', none) if meta else none %}
+{% set duration_weeks = meta.get('duration_weeks', none) if meta else none %}
+{% set language = meta.get('language', 'English') if meta else 'English' %}
+{% set certificate = meta.get('certificate', false) if meta else false %}
+{% set faq_list = meta.get('faq', []) if meta else [] %}
+{% set skills = course.skills_taught if course.skills_taught else [] %}
+{% set requirements = course.prerequisites if course.prerequisites else [] %}
+
+<section class="detail-page fade-in"
+         id="courseDetail"
+         data-course-id="{{ course.id }}"
+         data-course-title="{{ course.title }}">
+
+  <nav class="detail-breadcrumb" aria-label="Breadcrumb">
+    <a href="/catalog">Catalog</a>
+    <span aria-hidden="true">/</span>
+    <a href="/catalog?category={{ course.category | urlencode }}">{{ course.category }}</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ course.title }}</span>
+  </nav>
+
+  <div class="detail-layout">
+    <div class="detail-main">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom: var(--space-3);">
+        <span class="badge badge-cyan">{{ course.category }}</span>
+        <span class="badge">{{ course.level }}</span>
+        {% if duration_weeks %}<span class="badge">{{ duration_weeks }} weeks</span>{% endif %}
+        {% if certificate %}<span class="badge badge-success">Certificate</span>{% endif %}
+      </div>
+
+      <h1>{{ course.title }}</h1>
+
+      {% if instructor %}
+      <p class="detail-byline">
+        Instructor: <strong style="color:var(--text);">{{ instructor }}</strong>
+        {% if learner_count %} · <span class="tabular">{{ learner_count }}</span> learners{% endif %}
+        {% if course.rating is defined and course.rating is not none %}
+          · <span style="color:var(--text); font-weight:600;">★ {{ '%.1f'|format(course.rating) }}</span>
+        {% endif %}
+      </p>
+      {% endif %}
+
+      <p class="detail-desc">{{ course.description }}</p>
+
+      {% if skills %}
+      <div class="detail-section">
+        <h2>What you'll learn</h2>
+        <ul style="display:grid; gap:10px;">
+          {% for skill in skills %}
+          <li style="display:flex; gap:10px; align-items:center; font-size: var(--text-sm); color: var(--text-secondary);">
+            <svg class="icon icon-sm text-cyan" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>{{ skill }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if requirements %}
+      <div class="detail-section">
+        <h2>Prerequisites</h2>
+        <ul style="list-style:disc; padding-left:20px; display:grid; gap:6px; font-size: var(--text-sm); color: var(--text-secondary);">
+          {% for req in requirements %}
+            <li>{{ req }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if instructor %}
+      <div class="detail-section">
+        <h2>Instructor</h2>
+        <div id="instructorSection"
+             class="instructor-card"
+             data-track-action="instructor_view"
+             data-course-id="{{ course.id }}"
+             data-course-title="{{ course.title }}">
+          <div style="font-weight:600; color:var(--text); margin-bottom:4px;">{{ instructor }}</div>
+          {% if instructor_bio %}
+            <p class="text-sm">{{ instructor_bio }}</p>
+          {% else %}
+            <p class="text-sm">Experienced instructor for {{ course.category }} courses.</p>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if course.syllabus %}
+      <div class="detail-section">
+        <h2>Syllabus</h2>
+        <div class="syllabus-list">
+          {% for item in course.syllabus %}
+          <div class="syllabus-item"
+               data-track-action="syllabus_view"
+               data-course-id="{{ course.id }}"
+               data-course-title="{{ course.title }}">
+            <span class="idx">{{ '%02d'|format(loop.index) }}</span>
+            <span>{{ item if item is string else item.title | default(item) }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if faq_list %}
+      <div class="detail-section">
+        <h2>Frequently asked questions</h2>
+        <div class="faq-list">
+          {% for item in faq_list %}
+          <details class="faq-item"
+                   data-track-action="faq_expand"
+                   data-course-id="{{ course.id }}"
+                   data-course-title="{{ course.title }}">
+            <summary>{{ item.q if item is mapping else item }}</summary>
+            {% if item is mapping and item.a %}
+            <p>{{ item.a }}</p>
+            {% endif %}
+          </details>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <aside class="detail-sidebar" aria-label="Course actions">
+      <div class="detail-price-big">
+        {% if course.price and course.price > 0 %}
+          ${{ ('%.2f'|format(course.price)).rstrip('0').rstrip('.') }}
+        {% else %}
+          Free
+        {% endif %}
+      </div>
+
+      <div class="detail-actions-stack">
+        <button type="button"
+                class="btn btn-primary btn-lg btn-block"
+                id="enrollBtn"
+                data-track-action="enroll_preview"
+                data-course-id="{{ course.id }}"
+                data-course-title="{{ course.title }}">
+          Enroll Preview
+        </button>
+
+        <button type="button"
+                class="btn btn-cyan btn-block"
+                data-cart-add="{{ course.id }}"
+                data-cart-title="{{ course.title | e }}">
+          Add to cart
+        </button>
+
+        <button type="button"
+                class="btn {{ 'btn-cyan' if in_wishlist else 'btn-outline' }} btn-block"
+                id="interestBtn"
+                data-saved="{{ '1' if in_wishlist else '0' }}"
+                data-course-id="{{ course.id }}"
+                data-course-title="{{ course.title }}">
+          {{ 'Saved to wishlist ✓' if in_wishlist else 'Save to wishlist' }}
+        </button>
+
+        <button type="button"
+                class="btn btn-ghost btn-block"
+                id="shareBtn"
+                data-track-action="share"
+                data-course-id="{{ course.id }}"
+                data-course-title="{{ course.title }}">
+          Share course
+        </button>
+      </div>
+
+      <div class="detail-specs">
+        <div class="detail-spec-row">
+          <span class="label">Level</span>
+          <span class="value">{{ course.level }}</span>
+        </div>
+        {% if course.rating is defined and course.rating is not none %}
+        <div class="detail-spec-row">
+          <span class="label">Rating</span>
+          <span class="value tabular">★ {{ '%.1f'|format(course.rating) }}</span>
+        </div>
+        {% endif %}
+        {% if duration_weeks %}
+        <div class="detail-spec-row">
+          <span class="label">Duration</span>
+          <span class="value">{{ duration_weeks }} weeks</span>
+        </div>
+        {% endif %}
+        {% if learner_count %}
+        <div class="detail-spec-row">
+          <span class="label">Learners</span>
+          <span class="value tabular">{{ learner_count }}</span>
+        </div>
+        {% endif %}
+        <div class="detail-spec-row">
+          <span class="label">Language</span>
+          <span class="value">{{ language }}</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/course.js?v={{ asset_v }}"></script>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ path.title }}{% endblock %}
+
+{% block content %}
+<section class="section paths-page fade-in">
+  <div class="detail-breadcrumb" style="max-width:var(--max-width); margin-inline:auto;">
+    <a href="/paths">Learning Paths</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ path.title }}</span>
+  </div>
+
+  <div class="section-header">
+    <div>
+      <div class="course-meta" style="margin-bottom: var(--space-2);">
+        <span class="badge badge-cyan">{{ path.category or "Path" }}</span>
+        <span class="badge tabular">{{ path.steps|length }} courses</span>
+      </div>
+      <h1 class="section-title">{{ path.title }}</h1>
+      <p class="section-subtitle" style="max-width:64ch;">{{ path.description }}</p>
+    </div>
+    <a href="/paths" class="section-link">← All paths</a>
+  </div>
+
+  <div class="path-steps-list stagger">
+    {% for step in path.steps %}
+    <div class="path-step-row fade-in">
+      <div class="path-step-meta">
+        <span class="badge badge-cyan tabular">Step {{ step.step_order }}</span>
+        {% if step_unlocked is not none and step_unlocked is mapping %}
+          {% set unlocked = step_unlocked.get(step.step_order, true) %}
+          {% if unlocked %}
+            <span class="badge badge-success">Unlocked</span>
+          {% else %}
+            <span class="badge badge-warning">Prerequisite in progress</span>
+          {% endif %}
+        {% endif %}
+      </div>
+      <div>
+        {% with course=step.product, owned=(step.product.id in owned_ids) %}
+          {% include "components/course_card.html" %}
+        {% endwith %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

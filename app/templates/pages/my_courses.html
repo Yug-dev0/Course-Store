@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}My Courses{% endblock %}
+
+{% block content %}
+<section class="section catalog-page fade-in">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">My Courses</h1>
+      <p class="section-subtitle">Enrolled courses you own permanently.</p>
+    </div>
+    <a href="/catalog" class="section-link">Browse more →</a>
+  </div>
+
+  {% if my_courses and my_courses|length > 0 %}
+    <div class="course-grid">
+      {% for item in my_courses %}
+        <div style="display:flex; flex-direction:column; gap: var(--space-2);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span class="badge badge-success">Enrolled</span>
+            <span class="text-dim text-xs mono">{{ item.purchased_at[:10] if item.purchased_at else '' }}</span>
+          </div>
+          {% with course=item.product, owned=true %}
+            {% include "components/course_card.html" %}
+          {% endwith %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No enrolled courses yet</h3>
+      <p>Add a course to your cart and complete a demo purchase to unlock it here.</p>
+      <a href="/catalog" class="btn btn-cyan">Browse Catalog</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

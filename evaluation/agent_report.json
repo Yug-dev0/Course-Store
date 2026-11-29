@@ -1,0 +1,840 @@
+{
+  "version": "4.0",
+  "timestamp": "2026-08-27T10:32:22.618154+00:00",
+  "configuration": {
+    "quick_mode": false,
+    "num_runs": 1,
+    "k": 5
+  },
+  "summary": {
+    "total_personas": 12,
+    "triggered_count": 12,
+    "overall_score": 0.7196,
+    "judge_failed_fallback_scores": 0
+  },
+  "metrics": {
+    "precision_at_k": {
+      "mean": 0.3972,
+      "ci_lower": 0.2416,
+      "ci_upper": 0.5583,
+      "values": [
+        0.3333,
+        1.0,
+        0.8,
+        0.2,
+        0.3333,
+        0.5,
+        0.5,
+        0.5,
+        0.0,
+        0.4,
+        0.0,
+        0.2
+      ]
+    },
+    "recall_at_k": {
+      "mean": 0.6944,
+      "ci_lower": 0.4722,
+      "ci_upper": 0.9028,
+      "values": [
+        1.0,
+        0.5,
+        1.0,
+        1.0,
+        0.5,
+        0.3333,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ]
+    },
+    "ndcg_at_k": {
+      "mean": 0.7246,
+      "ci_lower": 0.4935,
+      "ci_upper": 0.9235,
+      "values": [
+        1.0,
+        0.6131,
+        1.0,
+        1.0,
+        0.6131,
+        0.4693,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ]
+    },
+    "narrative_score": {
+      "mean": 0.695,
+      "ci_lower": 0.5916,
+      "ci_upper": 0.7892,
+      "values": [
+        0.87,
+        0.75,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.87,
+        0.55,
+        0.6,
+        0.35,
+        0.35
+      ]
+    },
+    "grounding_rate": {
+      "mean": 1.0,
+      "ci_lower": 1.0,
+      "ci_upper": 1.0,
+      "values": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "hallucination_rate": {
+      "mean": 0.0,
+      "ci_lower": 0.0,
+      "ci_upper": 0.0,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "diversity": {
+      "mean": 0.907,
+      "ci_lower": 0.8672,
+      "ci_upper": 0.9396,
+      "values": [
+        0.9722,
+        1.0,
+        0.9297,
+        0.9095,
+        0.9352,
+        0.9,
+        0.8629,
+        0.8994,
+        0.9231,
+        0.9111,
+        0.7304,
+        0.9109
+      ]
+    },
+    "novelty": {
+      "mean": 0.0086,
+      "ci_lower": 0.0077,
+      "ci_upper": 0.0093,
+      "values": [
+        0.009,
+        0.0059,
+        0.0083,
+        0.0089,
+        0.01,
+        0.0105,
+        0.0097,
+        0.0089,
+        0.0074,
+        0.0096,
+        0.0069,
+        0.0077
+      ]
+    }
+  },
+  "coverage": 0.3793,
+  "personalization_divergence": 0.8837,
+  "latency_percentiles": {
+    "p50": 1.16,
+    "p95": 5.62,
+    "p99": 8.1
+  },
+  "total_refetches": 3,
+  "total_critique_retries": 0,
+  "persuasion_style_distribution": {
+    "analytical": 3,
+    "practical": 4,
+    "hybrid": 5
+  },
+  "run_results": [
+    {
+      "run_id": 1,
+      "total_personas": 12,
+      "triggered_count": 12,
+      "metrics": {
+        "precision_at_k": {
+          "mean": 0.3972,
+          "ci_lower": 0.2416,
+          "ci_upper": 0.5583,
+          "values": [
+            0.3333,
+            1.0,
+            0.8,
+            0.2,
+            0.3333,
+            0.5,
+            0.5,
+            0.5,
+            0.0,
+            0.4,
+            0.0,
+            0.2
+          ]
+        },
+        "recall_at_k": {
+          "mean": 0.6944,
+          "ci_lower": 0.4722,
+          "ci_upper": 0.9028,
+          "values": [
+            1.0,
+            0.5,
+            1.0,
+            1.0,
+            0.5,
+            0.3333,
+            1.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ]
+        },
+        "ndcg_at_k": {
+          "mean": 0.7246,
+          "ci_lower": 0.4935,
+          "ci_upper": 0.9235,
+          "values": [
+            1.0,
+            0.6131,
+            1.0,
+            1.0,
+            0.6131,
+            0.4693,
+            1.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ]
+        },
+        "narrative_score": {
+          "mean": 0.695,
+          "ci_lower": 0.5916,
+          "ci_upper": 0.7892,
+          "values": [
+            0.87,
+            0.75,
+            0.8,
+            0.8,
+            0.8,
+            0.8,
+            0.8,
+            0.87,
+            0.55,
+            0.6,
+            0.35,
+            0.35
+          ]
+        },
+        "grounding_rate": {
+          "mean": 1.0,
+          "ci_lower": 1.0,
+          "ci_upper": 1.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "hallucination_rate": {
+          "mean": 0.0,
+          "ci_lower": 0.0,
+          "ci_upper": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "diversity": {
+          "mean": 0.907,
+          "ci_lower": 0.8672,
+          "ci_upper": 0.9396,
+          "values": [
+            0.9722,
+            1.0,
+            0.9297,
+            0.9095,
+            0.9352,
+            0.9,
+            0.8629,
+            0.8994,
+            0.9231,
+            0.9111,
+            0.7304,
+            0.9109
+          ]
+        },
+        "novelty": {
+          "mean": 0.0086,
+          "ci_lower": 0.0077,
+          "ci_upper": 0.0093,
+          "values": [
+            0.009,
+            0.0059,
+            0.0083,
+            0.0089,
+            0.01,
+            0.0105,
+            0.0097,
+            0.0089,
+            0.0074,
+            0.0096,
+            0.0069,
+            0.0077
+          ]
+        }
+      },
+      "coverage": 0.3793,
+      "personalization_divergence": 0.8837,
+      "latency_percentiles": {
+        "p50": 1.16,
+        "p95": 5.62,
+        "p99": 8.1
+      },
+      "total_refetches": 3,
+      "total_critique_retries": 0,
+      "persuasion_style_distribution": {
+        "analytical": 3,
+        "practical": 4,
+        "hybrid": 5
+      },
+      "judge_failed_fallback_scores": 0,
+      "overall_score": 0.7196,
+      "persona_results": [
+        {
+          "persona": "Agent Architecture Builder",
+          "category": "advanced",
+          "triggered": true,
+          "trigger_reason": "eval",
+          "quality_score": 85,
+          "precision": 0.3333,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "narrative_score": 0.87,
+          "narrative_score_source": "llm_judge",
+          "grounding_rate": 1.0,
+          "hallucination_rate": 0.0,
+          "persuasion_style": "hybrid",
+          "refetch_count": 0,
+          "critique_retry_count": 0,
+          "recommended_ids": [
+            10,
+            52,
+            47
+          ],
+          "recommended_titles": [
+            "Building Autonomous Multi-Agent Workflows",
+            "AI Governance, Risk & Compliance for Product Leaders",
+            "Text Analytics & NLP Foundations"
+          ],
+          "product_reasons": [
+            "Matches your interest in AI & Agents.",
+            "Matches your interest in Product & AI.",
+            "Matches your interest in AI & NLP."
+          ],
+          "relevant_categories": [
+            "AI & Agents"
+          ],
+          "duration_sec": 8.72,
+          "diversity": 0.9722,
+          "novelty": 0.009
+        },
+        {
+          "persona": "RAG & Vector Search Engineer",
+          "category": "advanced",
+          "triggered": true,
+          "trigger_reason": "eval",
+          "quality_score": 56,
+          "precision": 1.0,
+          "recall": 0.5,
+          "ndcg": 0.6131,
+          "narrative_score": 0.75,
+          "narrative_score_source": "llm_judge",
+          "grounding_rate": 1.0,
+          "hallucination_rate": 0.0,
+          "persuasion_style": "hybrid",
+          "refetch_count": 1,
+          "critique_retry_count": 0,
+          "recommended_ids": [
+            38
+          ],
+          "recommended_titles": [
+            "Hybrid Retrieval Systems: BM25, Vector Search & Reranking"
+          ],
+          "product_reasons": [
+            "Matches your interest in Database & AI."
+          ],
+          "relevant_categories": [
+            "AI & Agents",
+            "Database & AI"
+          ],
+          "duration_sec": 1.24,
+          "diversity": 1.0,
+          "novelty": 0.0059
+        },
+        {
+          "persona": "Data Science & ML Beginner",
+          "category": "beginner",
+          "triggered": true,
+          "trigger_reason": "eval",
+          "quality_score": 96,
+          "precision": 0.8,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "narrative_score": 0.8,
+          "narrative_score_source": "llm_judge",
+          "grounding_rate": 1.0,
+          "hallucination_rate": 0.0,
+          "persuasion_style": "analytical",
+          "refetch_count": 0,
+          "critique_retry_count": 0,
+          "recommended_ids": [
+            8,
+            33,
+            6,
+            31,
+            54
+          ],
+          "recommended_titles": [
+            "Python for Data Science & Machine Learning Masterclass",
+            "Practical SQL for Data Analysis",
+            "Deep Learning & Neural Networks Fundamentals",
+            "Ensemble Methods & Gradient Boosting with XGBoost",
+            "TinyML: Running Neural Networks on Microcontrollers"
+          ],
+          "product_reasons": [
+            "Matches your interest in Python & Data.",
+            "Matches your interest in Python & Data.",
+            "Matches your interest in AI & Machine Learning.",
+            "Matches your interest in AI & Machine Learning.",
+            "Matches your interest in AI & Edge."
+          ],
+          "relevant_categories": [
+            "Python & Data",
+            "AI & Machine Learning"
+          ],
+          "duration_sec": 0.93,
+          "diversity": 0.9297,
+          "novelty": 0.0083
+        },
+        {
+          "persona": "MLOps & Cloud Infrastructure Engineer",
+          "category": "advanced",
+          "triggered": true,
+          "trigger_reason": "eval",
+          "quality_score": 81,
+          "precision": 0.2,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "narrative_score": 0.8,
+          "narrative_score_source": "llm_judge",
+          "grounding_rate": 1.0,
+          "hallucination_rate": 0.0,
+          "persuasion_style": "hybrid",
+          "refetch_count": 0,
+          "critique_retry_count": 0,
+          "recommended_ids": [
+            18,
+            3,
+            37,
+            14,
+            43
+          ],
+          "recommended_titles": [
+            "Docker & Kubernetes for Machine Learning Engineers",
+            "Generative AI Application Development with Python",
+            "SQL Fundamentals: Queries, Joins & Indexes",
+            "Modern JavaScript & TypeScript for AI Engineers",
+            "Python Scripting & Command-Line Automation"
+          ],
+          "product_reasons": [
+            "Matches your interest in MLOps & Cloud.",
+            "Matches your interest in AI & Agents.",
+            "Matches your interest in Database & AI.",
+            "Matches your interest in Web Dev.",
+            "Matches your interest in Python & Systems."
+          ],
+          "relevant_categories": [
+            "MLOps & Cloud"
+          ],
+          "duration_sec": 0.87,
+          "diversity": 0.9095,
+          "novelty": 0.0089
+        },
+        {
+          "persona": "Full-Stack AI Web Developer",
+          "category": "intermediate",
+          "triggered": true,
+          "trigger_reason": "eval",
+          "quality_score": 62,
+          "precision": 0.3333,
+          "recall": 0.5,
+          "ndcg": 0.6131,
+          "narrative_score": 0.8,
+          "narrative_score_source": "llm_judge",
+          "grounding_rate": 1.0,
+          "hallucination_rate": 0.0,
+          "persuasion_style": "practical",
+          "refetch_count": 0,
+          "critique_retry_count": 0,
+          "recommended_ids": [
+            55,
+            3,
+            14
+          ],
+          "recommended_titles": [
+            "REST API Development Fundamentals",
+            "Generative AI Application Development with Python",
+            "Modern JavaScript & TypeScript for AI Engineers"
+          ],
+          "product_reasons": [
+            "Matches your interest in Backend Dev.",
+            "Matches your interest in AI & Agents.",
+            "Matches your interest in Web Dev."
+          ],
+          "relevant_categories": [
+            "Web Dev & AI",
+            "Backend Dev"
+          ],
+          "duration_sec": 0.83,
+          "diversity": 0.9352,
+          "novelty": 0.01
+        },
+        {
+          "persona": "LLM Fine-Tuning & NLP Specialist",
+          "category": "advanced",
+          "triggered": true,
+          "trigger_reason": "eval",
+          "quality_score": 68,
+          "precision": 0.5,
+          "recall": 0.3333,
+          "ndcg": 0.4693,
+          "narrative_score": 0.8,
+          "narrative_score_source": "llm_judge",
+          "grounding_rate": 1.0,
+          "hallucination_rate": 0.0,
+          "persuasion_style": "practical",
+          "refetch_count": 1,
+          "critique_retry_count": 0,
+          "recommended_ids": [
+            3,
+            41
+          ],
+          "recommended_titles": [
+            "Generative AI Application Development with Python",
+            "Cybersecurity Foundations for AI Applications"
+          ],
+          "product_reasons": [
+            "Matches your interest in AI & Agents.",
+            "Matches your interest in AI Security."
+          ],
+          "relevant_categories": [
+            "AI & Agents",
+            "AI & NLP",
+            "AI & Machine Learning"
+          ],
+          "duration_sec": 1.45,
+          "diversity": 0.9,
+          "novelty": 0.0105
+        },
+        {
+          "persona": "AI Security & Safety Specialist",
+          "category": "intermediate",
+          "triggered": true,
+          "trigger_reason": "eval",
+          "quality_score": 73,
+          "precision": 0.5,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "narrative_score": 0.8,
+          "narrative_score_source": "llm_judge",
+          "grounding_rate": 1.0,
+          "hallucination_rate": 0.0,
+          "persuasion_style": "practical",
+          "refetch_count": 0,
+          "critique_retry_count": 0,
+          "recommended_ids": [
+            41,
+            3,
+            52,
+            23
+          ],
+          "recommended_titles": [
+            "Cybersecurity Foundations for AI Applications",
+            "Generative AI Application Development with Python",
+            "AI Governance, Risk & Compliance for Product Leaders",
+            "AI Product Management & Strategic Implementation"
+          ],
+          "product_reasons": [
+            "Matches your interest in AI Security.",
+            "Matches your interest in AI & Agents.",
+            "Matches your interest in Product & AI.",
+            "Matches your interest in Product & AI."
+          ],
+          "relevant_categories": [
+            "AI Security",
+            "AI & Agents"
+          ],
+          "duration_sec": 0.83,
+          "diversity": 0.8629,
+          "novelty": 0.0097
+        },
+        {
+          "persona": "Data Engineer & ETL Architect",
+          "category": "advanced",
+          "triggered": true,
+          "trigger_reason": "eval",
+          "quality_score": 70,
+          "precision": 0.5,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "narrative_score": 0.87,
+          "narrative_score_source": "llm_judge",
+          "grounding_rate": 1.0,
+          "hallucination_rate": 0.0,
+          "persuasion_style": "hybrid",
+          "refetch_count": 0,
+          "critique_retry_count": 0,
+          "recommended_ids": [
+            39,
+            8,
+            3,
+            43
+          ],
+          "recommended_titles": [
+            "Introduction to Data Pipelines & ETL Fundamentals",
+            "Python for Data Science & Machine Learning Masterclass",
+            "Generative AI Application Development with Python",
+            "Python Scripting & Command-Line Automation"
+          ],
+          "product_reasons": [
+            "Matches your interest in Data Engineering.",
+            "Matches your interest in Python & Data.",
+            "Matches your interest in AI & Agents.",
+            "Matches your interest in Python & Systems."
+          ],
+          "relevant_categories": [
+            "Data Engineering",
+            "Python & Data"
+          ],
+          "duration_sec": 0.93,
+          "diversity": 0.8994,
+          "novelty": 0.0089
+        },
+        {
+          "persona": "Cold-Start User (Zero Events)",
+          "category": "adversarial",
+          "triggered": true,
+          "trigger_reason": "eval",
+          "quality_score": 14,
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "narrative_score": 0.55,
+          "narrative_score_source": "llm_judge",
+          "grounding_rate": 1.0,
+          "hallucination_rate": 0.0,
+          "persuasion_style": "practical",
+          "refetch_count": 1,
+          "critique_retry_count": 0,
+          "recommended_ids": [
+            8,
+            3
+          ],
+          "recommended_titles": [
+            "Python for Data Science & Machine Learning Masterclass",
+            "Generative AI Application Development with Python"
+          ],
+          "product_reasons": [
+            "Matches your interest in Python & Data.",
+            "Matches your interest in AI & Agents."
+          ],
+          "relevant_categories": [],
+          "duration_sec": 1.07,
+          "diversity": 0.9231,
+          "novelty": 0.0074
+        },
+        {
+          "persona": "Contradictory Signals User",
+          "category": "adversarial",
+          "triggered": true,
+          "trigger_reason": "eval",
+          "quality_score": 85,
+          "precision": 0.4,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "narrative_score": 0.6,
+          "narrative_score_source": "llm_judge",
+          "grounding_rate": 1.0,
+          "hallucination_rate": 0.0,
+          "persuasion_style": "analytical",
+          "refetch_count": 0,
+          "critique_retry_count": 0,
+          "recommended_ids": [
+            8,
+            3,
+            43,
+            47,
+            39
+          ],
+          "recommended_titles": [
+            "Python for Data Science & Machine Learning Masterclass",
+            "Generative AI Application Development with Python",
+            "Python Scripting & Command-Line Automation",
+            "Text Analytics & NLP Foundations",
+            "Introduction to Data Pipelines & ETL Fundamentals"
+          ],
+          "product_reasons": [
+            "Matches your interest in Python & Data.",
+            "Matches your interest in AI & Agents.",
+            "Matches your interest in Python & Systems.",
+            "Matches your interest in AI & NLP.",
+            "Matches your interest in Data Engineering."
+          ],
+          "relevant_categories": [
+            "AI & Agents",
+            "Python & Data"
+          ],
+          "duration_sec": 3.08,
+          "diversity": 0.9111,
+          "novelty": 0.0096
+        },
+        {
+          "persona": "Over-Enthusiastic Browser",
+          "category": "adversarial",
+          "triggered": true,
+          "trigger_reason": "eval",
+          "quality_score": 63,
+          "precision": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0,
+          "narrative_score": 0.35,
+          "narrative_score_source": "llm_judge",
+          "grounding_rate": 1.0,
+          "hallucination_rate": 0.0,
+          "persuasion_style": "analytical",
+          "refetch_count": 0,
+          "critique_retry_count": 0,
+          "recommended_ids": [
+            8,
+            18,
+            30
+          ],
+          "recommended_titles": [
+            "Python for Data Science & Machine Learning Masterclass",
+            "Docker & Kubernetes for Machine Learning Engineers",
+            "Math Foundations for Machine Learning: Linear Algebra & Calculus"
+          ],
+          "product_reasons": [
+            "Matches your interest in Python & Data.",
+            "Matches your interest in MLOps & Cloud.",
+            "Matches your interest in AI & Machine Learning."
+          ],
+          "relevant_categories": [],
+          "duration_sec": 2.88,
+          "diversity": 0.7304,
+          "novelty": 0.0069
+        },
+        {
+          "persona": "Repeat Single Course Viewer",
+          "category": "adversarial",
+          "triggered": true,
+          "trigger_reason": "eval",
+          "quality_score": 76,
+          "precision": 0.2,
+          "recall": 1.0,
+          "ndcg": 1.0,
+          "narrative_score": 0.35,
+          "narrative_score_source": "llm_judge",
+          "grounding_rate": 1.0,
+          "hallucination_rate": 0.0,
+          "persuasion_style": "hybrid",
+          "refetch_count": 0,
+          "critique_retry_count": 0,
+          "recommended_ids": [
+            30,
+            18,
+            20,
+            19,
+            45
+          ],
+          "recommended_titles": [
+            "Math Foundations for Machine Learning: Linear Algebra & Calculus",
+            "Docker & Kubernetes for Machine Learning Engineers",
+            "Natural Language Processing from Scratch with Transformers",
+            "Computer Vision with PyTorch & OpenCV",
+            "Image Processing Essentials with OpenCV"
+          ],
+          "product_reasons": [
+            "Matches your interest in AI & Machine Learning.",
+            "Matches your interest in MLOps & Cloud.",
+            "Matches your interest in AI & NLP.",
+            "Matches your interest in AI & Vision.",
+            "Matches your interest in AI & Vision."
+          ],
+          "relevant_categories": [
+            "AI & Machine Learning"
+          ],
+          "duration_sec": 2.92,
+          "diversity": 0.9109,
+          "novelty": 0.0077
+        }
+      ]
+    }
+  ]
+}

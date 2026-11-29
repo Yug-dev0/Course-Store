@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+
+{% block content %}
+<section class="section search-page fade-in">
+  <div class="search-hero">
+    <div class="hero-kicker" style="justify-content:center; margin-bottom: var(--space-3);">Catalog Search</div>
+
+    <h1 style="font-size: clamp(1.75rem, 3vw, 2.25rem);">Find your next course</h1>
+
+    <p class="search-sub">Search across course titles, descriptions, and technical disciplines.</p>
+
+    <form class="search-form" action="/search" method="GET">
+      <input
+        type="search"
+        name="q"
+        value="{{ query or '' }}"
+        placeholder="Search by topic, skill, or keyword (e.g. LangGraph, FastAPI, SQL)…"
+        aria-label="Search courses"
+        required
+        autocomplete="off"
+      >
+      <button type="submit" class="btn btn-primary btn-lg">Search</button>
+    </form>
+
+    {% if query %}
+    <p class="search-meta">
+      Showing results for “<span class="query">{{ query }}</span>”
+      {% if courses %} · <span class="tabular">{{ courses|length }}</span> found{% endif %}
+    </p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-tight fade-in"
+         id="searchResults"
+         data-query="{{ query or '' }}"
+         data-results-count="{{ courses|length if courses else 0 }}">
+
+  {% if courses and courses|length > 0 %}
+    <div class="course-grid stagger">
+      {% for course in courses %}
+        {% with course=course, source='search', owned=(course.id in owned_ids) %}
+          {% include "components/course_card.html" %}
+        {% endwith %}
+      {% endfor %}
+    </div>
+  {% elif query %}
+    <div class="empty-state">
+      <h3>No matches for “{{ query }}”</h3>
+      <p>Try a broader keyword or browse the full course catalog.</p>
+      <a href="/catalog" class="btn btn-outline btn-sm">Browse Catalog</a>
+    </div>
+  {% else %}
+    <div class="container-md" style="margin-inline:auto; text-align:center;">
+      <p class="text-dim text-xs" style="text-transform:uppercase; letter-spacing:0.05em; margin-bottom: var(--space-3);">Suggested queries</p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+        <a href="/search?q=LangGraph" class="btn btn-outline btn-sm">LangGraph</a>
+        <a href="/search?q=RAG" class="btn btn-outline btn-sm">RAG</a>
+        <a href="/search?q=FastAPI" class="btn btn-outline btn-sm">FastAPI</a>
+        <a href="/search?q=Kubernetes" class="btn btn-outline btn-sm">Kubernetes</a>
+        <a href="/search?q=Python" class="btn btn-outline btn-sm">Python</a>
+        <a href="/search?q=SQL" class="btn btn-outline btn-sm">SQL</a>
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/search.js?v={{ asset_v }}"></script>
+{% endblock %}

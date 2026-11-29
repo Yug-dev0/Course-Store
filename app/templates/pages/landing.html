@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="landing-hero-band fade-in">
+  <section class="hero">
+    <div>
+      <div class="hero-kicker">
+        <span>Adaptive Recommendation Engine</span>
+      </div>
+
+      <h1>
+        Course guidance built on behavior, not guesswork.
+      </h1>
+
+      <p class="hero-sub">
+        AURO World observes how you explore courses, checks prerequisite readiness,
+        and synthesizes explainable recommendations using hybrid vector + lexical retrieval.
+      </p>
+
+      <div class="hero-actions">
+        <a href="/catalog" class="btn btn-primary btn-lg">
+          <span>Explore Catalog</span>
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        {% if user %}
+          <a href="/dashboard" class="btn btn-outline btn-lg">Open Dashboard</a>
+        {% else %}
+          <a href="/register" class="btn btn-outline btn-lg">Create Free Account</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div>
+      {% with recommendation=recommendation, empty_message='Create an account and explore a few courses — AURO World will synthesize your recent searches, syllabus views, and prerequisites into grounded recommendations here.' %}
+        {% include "components/recommendation_card.html" %}
+      {% endwith %}
+    </div>
+  </section>
+</div>
+
+<div class="hero-proof-strip fade-in">
+  <div class="hero-proof-cell">
+    <div class="hero-proof-value tabular">58 Courses</div>
+    <div class="hero-proof-label">Across 17 engineering &amp; AI disciplines</div>
+  </div>
+  <div class="hero-proof-cell">
+    <div class="hero-proof-value tabular">6 Tracks</div>
+    <div class="hero-proof-label">Prerequisite-checked learning paths</div>
+  </div>
+  <div class="hero-proof-cell">
+    <div class="hero-proof-value">Hybrid Retrieval</div>
+    <div class="hero-proof-label">ChromaDB embeddings + BM25 scoring</div>
+  </div>
+  <div class="hero-proof-cell">
+    <div class="hero-proof-value">7-Node Agent</div>
+    <div class="hero-proof-label">Analyze, grade, refine, validate, persist</div>
+  </div>
+</div>
+
+<section class="section fade-in">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Featured Courses</h2>
+      <p class="section-subtitle">Selected courses across agentic systems, backend architecture, and ML engineering.</p>
+    </div>
+    <a href="/catalog" class="section-link">
+      <span>Browse all courses</span>
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </div>
+
+  <div class="course-grid stagger">
+    {% for course in courses %}
+      {% with course=course, source='landing', owned=(course.id in owned_ids) if owned_ids is defined else false %}
+        {% include "components/course_card.html" %}
+      {% endwith %}
+    {% else %}
+      <p class="text-muted">No courses yet. Run the seed script.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section-tight fade-in" style="border-top: 1px solid var(--border); background: var(--bg-elevated);">
+  <div class="container">
+    <div class="section-header" style="margin-bottom: var(--space-5);">
+      <div>
+        <h2 class="section-title">Designed for transparency</h2>
+        <p class="section-subtitle">Every recommendation can be audited in your profile.</p>
+      </div>
+      <a href="/about" class="section-link">Read architecture →</a>
+    </div>
+
+    <div class="loop-grid">
+      <div class="loop-card">
+        <span class="step-num">01 / SIGNAL CAPTURE</span>
+        <h3>Non-blocking observation</h3>
+        <p>Searches, syllabus clicks, dwell time, and wishlist updates batch asynchronously every 5 seconds without slowing navigation.</p>
+      </div>
+      <div class="loop-card">
+        <span class="step-num">02 / PREREQUISITE FILTERING</span>
+        <h3>Realistic sequencing</h3>
+        <p>Candidates are filtered against inferred skill readiness and scored deterministically across semantic and lexical relevance.</p>
+      </div>
+      <div class="loop-card">
+        <span class="step-num">03 / GROUNDED EXPLANATION</span>
+        <h3>Zero-hallucination validation</h3>
+        <p>A dedicated validator checks catalog grounding before persisting narratives, per-course reasons, and fit scores.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "admin/base.html" %}
+{% block title %}Agent Runs — Admin{% endblock %}
+
+{% block admin_content %}
+<nav class="admin-subnav" aria-label="Admin sections">
+  <a href="/admin/dashboard">Overview</a>
+  <a href="/admin/products">Catalog Management</a>
+  <a href="/admin/agent-runs" class="active">Agent Runs &amp; Cost</a>
+</nav>
+
+<div class="admin-toolbar">
+  <div>
+    <h1 class="section-title">Agent Runs</h1>
+    <p class="section-subtitle">Execution ledger with skip reasons, latency, retries, and LLM spend.</p>
+  </div>
+  <div class="admin-actions">
+    <a href="/admin/dashboard" class="btn btn-outline btn-sm">← Overview</a>
+  </div>
+</div>
+
+<div class="admin-stats stagger" style="margin-bottom: var(--space-6);">
+  <div class="stat-card">
+    <div class="stat-value">{{ stats.total_runs }}</div>
+    <div class="stat-label">Total Runs</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">${{ "%.4f"|format(stats.daily_cost_usd) }}</div>
+    <div class="stat-label">Daily Spend</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">${{ "%.4f"|format(stats.total_cost_usd) }}</div>
+    <div class="stat-label">Total Spend</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label" style="margin-top:0; margin-bottom: var(--space-2);">Status Breakdown</div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+      {% for s, n in stats.by_status.items() %}
+        <span class="badge tabular">{{ s }}: {{ n }}</span>
+      {% else %}
+        <span class="text-dim text-xs">No runs</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="filters" style="margin-bottom: var(--space-5);">
+  <a href="/admin/agent-runs" class="filter-btn {% if not request.query_params.get('status_filter') %}active{% endif %}">All</a>
+  {% for s in stats.by_status.keys() %}
+    <a href="/admin/agent-runs?status_filter={{ s }}"
+       class="filter-btn {% if request.query_params.get('status_filter') == s %}active{% endif %}">{{ s }}</a>
+  {% endfor %}
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>User</th>
+        <th>Status</th>
+        <th>Trigger</th>
+        <th>Skip Reasons</th>
+        <th>Cands</th>
+        <th>Tokens</th>
+        <th>Cost $</th>
+        <th>Latency</th>
+        <th>Retries</th>
+        <th>Degraded</th>
+        <th>Refresh</th>
+        <th>Follow-ups</th>
+        <th>Created</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in runs %}
+      <tr>
+        <td class="mono">#{{ r.id }}</td>
+        <td><a href="/admin/trace/{{ r.user_id }}" class="text-cyan font-medium">#{{ r.user_id }}</a></td>
+        <td>
+          <span class="badge {% if r.status in ('done', 'completed') %}badge-success{% elif r.status == 'failed' %}badge-danger{% elif r.status == 'running' %}badge-info{% else %}badge-warning{% endif %}">
+            {{ r.status }}
+          </span>
+        </td>
+        <td>{{ r.trigger_reason or "—" }}</td>
+        <td class="text-xs">
+          {% if r.skip_reasons %}
+            {% if r.skip_reasons is string %}{{ r.skip_reasons }}
+            {% else %}{{ r.skip_reasons|tojson }}{% endif %}
+          {% else %}—{% endif %}
+        </td>
+        <td class="tabular">{{ r.candidate_count }}</td>
+        <td class="tabular mono">{{ r.tokens or "—" }}</td>
+        <td class="tabular mono">${{ "%.4f"|format(r.cost_usd or 0) }}</td>
+        <td class="tabular mono">{{ (r.latency_ms ~ ' ms') if r.latency_ms else "—" }}</td>
+        <td class="tabular">{{ r.retry_count }}</td>
+        <td>{% if r.degraded %}<span class="badge badge-warning">yes</span>{% else %}<span class="text-dim">no</span>{% endif %}</td>
+        <td>{% if r.refresh_requested %}<span class="badge badge-info">yes</span>{% else %}<span class="text-dim">no</span>{% endif %}</td>
+        <td class="tabular">{{ r.follow_up_count }}</td>
+        <td class="mono text-xs">{{ r.created_at.strftime('%m-%d %H:%M') if r.created_at else "—" }}</td>
+      </tr>
+    {% else %}
+      <tr>
+        <td colspan="14" style="text-align:center; padding:var(--space-8);" class="text-muted">No agent runs recorded yet.</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

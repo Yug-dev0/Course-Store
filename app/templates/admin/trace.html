@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Admin · Agent Trace{% endblock %}
+
+{% block content %}
+<section class="admin-page fade-in">
+  <nav class="admin-subnav" aria-label="Admin sections">
+    <a href="/admin/dashboard">Overview</a>
+    <a href="/admin/products">Catalog Management</a>
+    <a href="/admin/agent-runs">Agent Runs &amp; Cost</a>
+  </nav>
+
+  <div class="admin-toolbar">
+    <div>
+      <h1 class="section-title">Agent Trace</h1>
+      <p class="section-subtitle">
+        User #{{ user_id }}
+        {% if target_user and target_user.email %} · {{ target_user.email }}{% endif %}
+      </p>
+    </div>
+    <div class="admin-actions">
+      <a href="/admin/dashboard" class="btn btn-outline btn-sm">← Overview</a>
+      <a href="/admin/agent-runs" class="btn btn-outline btn-sm">All runs</a>
+    </div>
+  </div>
+
+  {% if recommendation %}
+  <div class="rec-side-card" style="margin-bottom: var(--space-8);">
+    <div class="rec-header">
+      <div class="rec-label">
+        <span class="dot" aria-hidden="true"></span>
+        Latest recommendation
+      </div>
+    </div>
+    <div class="rec-narrative" id="narrativeContent">
+      {{ recommendation.narrative }}
+    </div>
+    <div class="rec-status-badges">
+      <span class="badge badge-cyan tabular">Quality score {{ recommendation.quality_score | default('—') }}</span>
+      <span class="badge">{{ recommendation.trigger_reason | default('agent') }}</span>
+      {% if recommendation.refetch_count is defined %}
+      <span class="badge tabular">refetch ×{{ recommendation.refetch_count }}</span>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state" style="margin-bottom: var(--space-8);">
+    <h3>No recommendation yet</h3>
+    <p>This user has no active agent output yet.</p>
+  </div>
+  {% endif %}
+
+  <div class="section-header" style="padding-inline:0;">
+    <h2 class="section-title">Workflow Payload</h2>
+  </div>
+
+  {% if trace_nodes is defined and trace_nodes %}
+    {% for node in trace_nodes %}
+    <div class="trace-node">
+      <div class="node-name">{{ node.name | default(node.get('name', 'node')) }}</div>
+      <div class="text-sm">{{ node.summary | default(node.get('summary', node) | string) }}</div>
+    </div>
+    {% endfor %}
+  {% elif recommendation and recommendation.metadata_json %}
+    <div class="trace-panel">{{ recommendation.metadata_json | tojson(indent=2) }}</div>
+  {% else %}
+    <div class="trace-panel">No detailed trace payload stored for this run.
+When LangSmith / LangGraph tracing is enabled, node outputs (analyze → retrieve → grade → generate → validate → persist) appear here.</div>
+  {% endif %}
+
+  {% if recent_events is defined and recent_events %}
+  <div class="section-header" style="padding-inline:0; margin-top: var(--space-8);">
+    <h2 class="section-title">Recent User Events</h2>
+  </div>
+  <div class="activity-list">
+    {% for event in recent_events[:15] %}
+    <div class="activity-item">
+      <div class="activity-main">
+        <span class="event-type">{{ event.event_type }}</span>
+        <span class="text-dim text-xs mono" style="max-width:56ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          {{ event.payload_json | tojson }}
+        </span>
+      </div>
+      <div class="event-time">
+        {% if event.created_at %}{{ event.created_at.strftime('%b %d, %H:%M') }}{% else %}—{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const el = document.getElementById('narrativeContent');
+    if (el && window.AURA_UI) {
+      AURA_UI.renderMarkdown(el);
+    } else if (el && typeof marked !== 'undefined' && typeof DOMPurify !== 'undefined') {
+      const html = marked.parse(el.textContent || '');
+      el.innerHTML = DOMPurify.sanitize(html);
+    } else if (el) {
+      el.textContent = el.textContent || '';
+    }
+  });
+</script>
+{% endblock %}

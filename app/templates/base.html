@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AURO World — Adaptive Learning Intelligence. Personalized course recommendations powered by LangGraph and Groq.">
+  <title>{% block title %}AURO World{% endblock %} — AURO World</title>
+
+  <link rel="stylesheet" href="/static/css/tokens.css?v={{ asset_v }}">
+  <link rel="stylesheet" href="/static/css/base.css?v={{ asset_v }}">
+  <link rel="stylesheet" href="/static/css/components.css?v={{ asset_v }}">
+  <link rel="stylesheet" href="/static/css/pages.css?v={{ asset_v }}">
+
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% include "components/nav.html" %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "components/footer.html" %}
+  {% include "components/toast.html" %}
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+
+  <script src="/static/js/core/api.js?v={{ asset_v }}"></script>
+  <script src="/static/js/core/auth.js?v={{ asset_v }}"></script>
+  <script src="/static/js/core/ui.js?v={{ asset_v }}"></script>
+  <script src="/static/js/core/cart.js?v={{ asset_v }}"></script>
+  <script src="/static/js/tracking/tracker.js?v={{ asset_v }}"></script>
+
+  <script>
+    (function () {
+      var nav = document.getElementById('navWrapper');
+      if (nav) {
+        window.addEventListener('scroll', function () {
+          nav.classList.toggle('scrolled', window.scrollY > 8);
+        }, { passive: true });
+      }
+
+      var toggle = document.getElementById('navToggle');
+      var links = document.querySelector('.nav-links');
+      if (toggle && links) {
+        toggle.addEventListener('click', function () {
+          var open = links.classList.toggle('nav-links-open');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

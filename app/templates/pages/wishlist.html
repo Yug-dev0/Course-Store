@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Wishlist{% endblock %}
+
+{% block content %}
+<section class="section catalog-page fade-in">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title" style="font-size: clamp(1.5rem, 2.5vw, 1.85rem);">Your Wishlist</h1>
+      <p class="section-subtitle">
+        {% if courses %}{{ courses|length }} saved course(s). Wishlist items also inform your learner profile.{% else %}Save courses while browsing to compare and revisit them later.{% endif %}
+      </p>
+    </div>
+    <a href="/catalog" class="section-link">Browse more →</a>
+  </div>
+
+  {% if courses %}
+  <div class="course-grid">
+    {% for course in courses %}
+    <article class="course-card">
+      <div class="course-eyebrow">
+        <span class="course-eyebrow-cat">{{ course.category }}</span>
+        <span>{{ course.level }}</span>
+      </div>
+      <h3 class="course-title">
+        <a href="/course/{{ course.id }}" class="course-card-link">{{ course.title }}</a>
+      </h3>
+      <p class="course-desc">{{ course.description }}</p>
+      <div class="course-footer">
+        <span class="course-price">
+          {% if course.price and course.price > 0 %}${{ ('%.2f'|format(course.price)).rstrip('0').rstrip('.') }}{% else %}Free{% endif %}
+        </span>
+        <div style="display:flex; gap:8px; position:relative; z-index:2;">
+          <button type="button" class="btn btn-outline btn-sm" data-cart-add="{{ course.id }}" data-cart-title="{{ course.title | e }}">Add to cart</button>
+          <button type="button" class="btn btn-danger btn-sm" data-remove-wishlist="{{ course.id }}">Remove</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>Your wishlist is empty</h3>
+    <p>Select “Save to wishlist” on any course page and it will appear here.</p>
+    <a href="/catalog" class="btn btn-primary btn-sm">Browse Catalog</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('[data-remove-wishlist]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var id = btn.getAttribute('data-remove-wishlist');
+    fetch('/api/wishlist/' + id, {
+      method: 'DELETE',
+      credentials: 'include',
+      headers: { 'X-CSRF-Token': (function () {
+        var m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : '';
+      })() }
+    })
+      .then(function (r) { if (!r.ok) throw new Error('toggle failed'); return r.json(); })
+      .then(function () { window.location.reload(); })
+      .catch(function () {
+        if (window.AURA_UI) AURA_UI.toast('Could not update your wishlist.', 'error');
+      });
+  });
+});
+</script>
+{% endblock %}

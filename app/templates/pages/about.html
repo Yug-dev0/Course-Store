@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}How it works{% endblock %}
+
+{% block content %}
+<section class="section about-page fade-in">
+
+  <div class="about-hero">
+    <div class="hero-kicker" style="margin-bottom: var(--space-3);">System Architecture</div>
+    <h1>How AURO World Works</h1>
+    <p class="about-sub">
+      An agentic recommendation system that models learner intent from on-platform signals,
+      evaluates catalog candidates against prerequisites, and produces grounded narratives.
+    </p>
+  </div>
+
+  <div class="about-block">
+    <h2 class="section-title">The 7-node workflow</h2>
+    <p class="about-block-sub">Every recommendation passes through a bounded LangGraph state machine.</p>
+
+    <div class="loop-grid">
+      <div class="loop-card">
+        <span class="step-num">01 / OBSERVE</span>
+        <h3>Capture behavioral signals</h3>
+        <p>Views, searches, clicks, wishlists, syllabus opens, and dwell time batch in the browser and flush asynchronously without blocking navigation.</p>
+      </div>
+      <div class="loop-card">
+        <span class="step-num">02 / ANALYZE</span>
+        <h3>Build a living profile</h3>
+        <p>The analyze node reads recent activity and infers active topic interests, skill readiness, and learning strategy.</p>
+      </div>
+      <div class="loop-card">
+        <span class="step-num">03 / RETRIEVE</span>
+        <h3>Hybrid vector + lexical search</h3>
+        <p>ChromaDB dense embeddings (`all-MiniLM-L6-v2`) and BM25 lexical scoring run alongside prerequisite-aware filtering over real catalog items.</p>
+      </div>
+      <div class="loop-card">
+        <span class="step-num">04 / GRADE &amp; REFINE</span>
+        <h3>Quality gate &amp; query refinement</h3>
+        <p>Candidates are scored 0–100. If retrieval quality is weak, the agent refines the query and retrieves again within strict bounds.</p>
+      </div>
+      <div class="loop-card">
+        <span class="step-num">05 / GENERATE</span>
+        <h3>Tailored explanation</h3>
+        <p>An AIDA-structured narrative is composed for your learning context, paired with concise per-course fit justifications.</p>
+      </div>
+      <div class="loop-card">
+        <span class="step-num">06 / VALIDATE &amp; PERSIST</span>
+        <h3>Catalog grounding &amp; delivery</h3>
+        <p>A validator verifies catalog grounding before persisting recommendations to SQL and updating the TTL cache.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-block">
+    <h2 class="section-title">End-to-end example</h2>
+    <p class="about-block-sub">From raw interactions to a grounded recommendation.</p>
+
+    <div class="example-panel">
+      <div class="example-col">
+        <h4>Observed activity</h4>
+        <ul>
+          <li>Searched “LangGraph” twice</li>
+          <li>Opened two agentic-AI courses</li>
+          <li>Viewed a syllabus · wishlisted one</li>
+        </ul>
+      </div>
+      <div class="example-col">
+        <h4>Inferred profile</h4>
+        <ul>
+          <li>Interests: Agentic AI · LangGraph</li>
+          <li>Skill: Intermediate · Intent: Upskilling</li>
+          <li>Strategy: Progression · High-intent trigger</li>
+        </ul>
+      </div>
+      <div class="example-col">
+        <h4>Delivered output</h4>
+        <ul>
+          <li>Narrative referencing searches &amp; wishlist</li>
+          <li>3 grounded courses with prerequisites checked</li>
+          <li>Quality score 87 · stored &amp; cached</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-block">
+    <h2 class="section-title">Engineering principles</h2>
+    <p class="about-block-sub">Built for reliability, cost governance, and learner trust.</p>
+
+    <div class="why-grid">
+      <div class="step-card">
+        <span class="step-num">TRIGGER ENGINE</span>
+        <h3>Smart about when to run</h3>
+        <p>A 5-gate policy (cold start, cooldown, budget cap, profile drift, single-flight lock) ensures the LLM runs only when learner behavior meaningfully shifts.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">GROUNDING</span>
+        <h3>Real catalog, verified order</h3>
+        <p>Dual-write keeps SQL and ChromaDB synchronized, and prerequisite-aware ranking avoids suggesting advanced courses before fundamentals.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">EXPLAINABILITY</span>
+        <h3>Transparent reasoning</h3>
+        <p>Inspect category affinity bars, active strategy, pipeline stages, and candidate fit breakdowns anytime in your profile.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">PRIVACY &amp; CONTROL</span>
+        <h3>Your data, your pace</h3>
+        <p>Export all your data as JSON, toggle daily digest emails on or off, or deactivate your account at any time.</p>
+      </div>
+    </div>
+
+    <p class="about-privacy">AURO World only uses your on-platform activity. Nothing external, ever.</p>
+  </div>
+
+</section>
+{% endblock %}

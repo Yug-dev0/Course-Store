@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<section class="admin-page fade-in">
+  <nav class="admin-subnav" aria-label="Admin sections">
+    <a href="/admin/dashboard" class="active">Overview</a>
+    <a href="/admin/products">Catalog Management</a>
+    <a href="/admin/agent-runs">Agent Runs &amp; Cost</a>
+  </nav>
+
+  <div class="admin-toolbar">
+    <div>
+      <h1 class="section-title" style="font-size: clamp(1.5rem, 2.4vw, 1.85rem);">Admin Console</h1>
+      <p class="section-subtitle">Platform health, recommendation outcomes, and catalog operations.</p>
+    </div>
+    <div class="admin-actions">
+      <a href="/admin/products" class="btn btn-outline btn-sm">Manage catalog</a>
+      <button type="button" id="runDigestBtn" class="btn btn-primary btn-sm">Run Daily Digest Now</button>
+    </div>
+  </div>
+
+  <div class="admin-stats stagger" style="margin-bottom: var(--space-8);">
+    <div class="stat-card fade-in">
+      <div class="stat-value">{{ product_count | default(0) }}</div>
+      <div class="stat-label">Courses in Catalog</div>
+    </div>
+    <div class="stat-card fade-in">
+      <div class="stat-value">{{ event_count | default(0) }}</div>
+      <div class="stat-label">Behavioral Events</div>
+    </div>
+    <div class="stat-card fade-in">
+      <div class="stat-value">{{ rec_count | default(0) }}</div>
+      <div class="stat-label">Recommendations</div>
+    </div>
+    <div class="stat-card fade-in">
+      <div class="stat-value text-success">Operational</div>
+      <div class="stat-label">System Status</div>
+    </div>
+  </div>
+
+  <div class="section-header" style="padding-inline:0;">
+    <div>
+      <h2 class="section-title">Console Modules</h2>
+      <p class="section-subtitle">Inspect agent telemetry, manage catalog records, or preview learner views.</p>
+    </div>
+  </div>
+
+  <div class="course-grid" style="margin-bottom: var(--space-10);">
+    <article class="course-card fade-in">
+      <div class="course-eyebrow">
+        <span class="course-eyebrow-cat">Observability</span>
+        <span>Audit Ledger</span>
+      </div>
+      <h3 class="course-title">
+        <a href="/admin/agent-runs" class="course-card-link">Agent Runs &amp; Spend</a>
+      </h3>
+      <p class="course-desc">
+        Inspect single-flight status, skip reasons, token counts, latency, degradation flags, and daily LLM cost.
+      </p>
+      <div class="course-footer">
+        <span class="text-dim text-xs">Run telemetry</span>
+        <span class="text-cyan text-xs font-medium">Inspect →</span>
+      </div>
+    </article>
+
+    <article class="course-card fade-in">
+      <div class="course-eyebrow">
+        <span class="course-eyebrow-cat">Catalog</span>
+        <span>Dual-Write</span>
+      </div>
+      <h3 class="course-title">
+        <a href="/admin/products" class="course-card-link">Manage Courses</a>
+      </h3>
+      <p class="course-desc">
+        Create, update, or remove courses with automatic dual-write to SQL and ChromaDB vector storage.
+      </p>
+      <div class="course-footer">
+        <span class="text-dim text-xs">SQL + ChromaDB</span>
+        <span class="text-cyan text-xs font-medium">Open →</span>
+      </div>
+    </article>
+
+    <article class="course-card fade-in">
+      <div class="course-eyebrow">
+        <span class="course-eyebrow-cat">Learner UI</span>
+        <span>Public</span>
+      </div>
+      <h3 class="course-title">
+        <a href="/catalog" class="course-card-link">Preview Catalog</a>
+      </h3>
+      <p class="course-desc">
+        View the learner-facing course directory, discipline sidebar filters, and difficulty controls.
+      </p>
+      <div class="course-footer">
+        <span class="text-dim text-xs">Catalog view</span>
+        <span class="text-cyan text-xs font-medium">Open →</span>
+      </div>
+    </article>
+
+    <article class="course-card fade-in">
+      <div class="course-eyebrow">
+        <span class="course-eyebrow-cat">Documentation</span>
+        <span>LangGraph</span>
+      </div>
+      <h3 class="course-title">
+        <a href="/about" class="course-card-link">Agent Architecture</a>
+      </h3>
+      <p class="course-desc">
+        Review the 7-node LangGraph workflow, 5-gate trigger policy, and grounding safeguards.
+      </p>
+      <div class="course-footer">
+        <span class="text-dim text-xs">System overview</span>
+        <span class="text-cyan text-xs font-medium">Open →</span>
+      </div>
+    </article>
+  </div>
+
+  <div class="section-header" style="padding-inline:0;">
+    <div>
+      <h2 class="section-title">Recommendation Performance</h2>
+      <p class="section-subtitle">Click-through and dismissal telemetry across generated recommendations.</p>
+    </div>
+  </div>
+
+  <div class="admin-stats stagger" style="margin-bottom: var(--space-6);">
+    <div class="stat-card fade-in">
+      <div class="stat-value">{{ rec_count | default(0) }}</div>
+      <div class="stat-label">Total Recs</div>
+    </div>
+    <div class="stat-card fade-in">
+      <div class="stat-value text-cyan">{{ total_clicks | default(0) }}</div>
+      <div class="stat-label">Clicks</div>
+    </div>
+    <div class="stat-card fade-in">
+      <div class="stat-value">{{ total_dismisses | default(0) }}</div>
+      <div class="stat-label">Dismisses</div>
+    </div>
+    <div class="stat-card fade-in">
+      <div class="stat-value text-cyan">{{ overall_ctr | default(0) }}%</div>
+      <div class="stat-label">Overall CTR</div>
+    </div>
+  </div>
+
+  {% if rec_metrics is defined and rec_metrics %}
+  <div class="glass-table-wrapper" style="margin-bottom: var(--space-10);">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Rec ID</th>
+          <th>User</th>
+          <th>Trigger</th>
+          <th>Quality Score</th>
+          <th>Clicks</th>
+          <th>Dismisses</th>
+          <th>CTR</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in rec_metrics %}
+        <tr>
+          <td class="mono">#{{ rec.id }}</td>
+          <td><a href="/admin/trace/{{ rec.user_id }}" class="text-cyan font-medium">User #{{ rec.user_id }}</a></td>
+          <td><span class="badge">{{ rec.trigger_reason }}</span></td>
+          <td class="tabular">{{ rec.quality_score }}</td>
+          <td class="tabular text-cyan font-medium">{{ rec.clicks }}</td>
+          <td class="tabular">{{ rec.dismisses }}</td>
+          <td>
+            <span class="badge {% if rec.ctr > 0 %}badge-cyan{% endif %} tabular">{{ rec.ctr }}%</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if recent_events is defined and recent_events %}
+  <div class="section-header" style="padding-inline:0;">
+    <h2 class="section-title">Recent Platform Events</h2>
+  </div>
+  <div class="activity-list">
+    {% for event in recent_events[:10] %}
+    <div class="activity-item">
+      <div class="activity-main">
+        <span class="event-type">{{ event.event_type }}</span>
+        <span class="text-dim text-xs">
+          {% if event.user_id %}
+            <a href="/admin/trace/{{ event.user_id }}" class="text-cyan">user #{{ event.user_id }}</a>
+          {% else %}
+            anonymous
+          {% endif %}
+          · session {{ event.session_id[:12] if event.session_id else '—' }}…
+        </span>
+      </div>
+      <div class="event-time">
+        {% if event.created_at %}{{ event.created_at.strftime('%b %d, %H:%M') }}{% else %}—{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const btn = document.getElementById('runDigestBtn');
+  if (!btn) return;
+
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (btn.disabled) return;
+    btn.disabled = true;
+    var originalText = btn.textContent;
+    btn.textContent = 'Running digest…';
+
+    fetch('/admin/run-digest-now', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': (function () {
+          var m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+          return m ? decodeURIComponent(m[1]) : '';
+        })()
+      }
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error('Digest failed: ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        if (window.AURA_UI) {
+          AURA_UI.toast(data.message || 'Digest queued.', 'success');
+        }
+      })
+      .catch(function (err) {
+        if (window.AURA_UI) {
+          AURA_UI.toast('Failed to run digest: ' + err.message, 'error');
+        }
+      })
+      .finally(function () {
+        setTimeout(function () {
+          btn.disabled = false;
+          btn.textContent = originalText;
+        }, 1500);
+      });
+  });
+});
+</script>
+{% endblock %}

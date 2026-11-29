@@ -1,0 +1,52 @@
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="/" class="nav-logo">
+        <span class="nav-logo-mark" aria-hidden="true">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3L4 20h3.5l1.7-4h5.6l1.7 4H20L12 3zm-1.6 10l1.6-3.9 1.6 3.9h-3.2z" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <span>AURO</span>
+        <span class="brand-sub">World</span>
+      </a>
+      <p class="footer-tagline">
+        Behavior-aware learning intelligence powered by hybrid retrieval and explainable agent workflows.
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <a href="/catalog">Course Catalog</a>
+      <a href="/search">Semantic Search</a>
+      <a href="/paths">Learning Paths</a>
+      <a href="/about">Architecture</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Workspace</h4>
+      {% if user %}
+      <a href="/dashboard">Dashboard</a>
+      <a href="/my-courses">My Courses</a>
+      <a href="/wishlist">Wishlist</a>
+      <a href="/profile">Profile &amp; Reasoning</a>
+      {% if user.is_admin %}
+      <a href="/admin/dashboard">Admin Console</a>
+      {% endif %}
+      {% else %}
+      <a href="/login">Sign in</a>
+      <a href="/register">Create account</a>
+      {% endif %}
+    </div>
+
+    <div class="footer-col">
+      <h4>Developers</h4>
+      <a href="/docs" target="_blank" rel="noopener">OpenAPI / Swagger</a>
+      <a href="/redoc" target="_blank" rel="noopener">ReDoc Reference</a>
+      <a href="/about">System Architecture</a>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© 2026 AURO World</span>
+    <span class="footer-stack">FastAPI · LangGraph · ChromaDB · BM25 · Groq</span>
+  </div>
+</footer>

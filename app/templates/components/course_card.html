@@ -1,0 +1,70 @@
+{#
+  Expects: course (Product-like object)
+  Optional: source (string), owned (bool)
+#}
+{% set meta = course.metadata_json if course.metadata_json is mapping else {} %}
+{% set instructor = meta.get('instructor_name', '') if meta else '' %}
+{% set duration_weeks = meta.get('duration_weeks', none) if meta else none %}
+{% set skill_list = course.skills_taught if course.skills_taught else (course.tags if course.tags else []) %}
+{% set owned = owned | default(false) %}
+
+<article class="course-card fade-in"
+         data-course-id="{{ course.id }}"
+         data-course-title="{{ course.title }}"
+         data-category="{{ course.category }}"
+         data-level="{{ course.level }}"
+         {% if source is defined %}data-source="{{ source }}"{% endif %}>
+  <div class="course-eyebrow">
+    <span class="course-eyebrow-cat">{{ course.category }}</span>
+    <span>{{ course.level }}{% if duration_weeks %} · {{ duration_weeks }}w{% endif %}</span>
+  </div>
+
+  <h3 class="course-title">
+    <a href="/course/{{ course.id }}" class="course-card-link">{{ course.title }}</a>
+  </h3>
+
+  {% if instructor %}
+  <div class="course-instructor">{{ instructor }}</div>
+  {% endif %}
+
+  <p class="course-desc">
+    {% if course.description %}{{ course.description }}{% endif %}
+  </p>
+
+  {% if skill_list %}
+  <div class="course-skills-line" title="{{ skill_list | join(', ') }}">
+    {{ skill_list[:3] | join(' · ') }}
+  </div>
+  {% endif %}
+
+  <div class="course-footer">
+    <div class="course-price-group">
+      {% if owned %}
+        <span class="badge badge-success">Enrolled</span>
+      {% else %}
+        <span class="course-price">
+          {% if course.price and course.price > 0 %}
+            ${{ ('%.2f'|format(course.price)).rstrip('0').rstrip('.') }}
+          {% else %}
+            Free
+          {% endif %}
+        </span>
+      {% endif %}
+      {% if course.rating is defined and course.rating is not none %}
+        <span class="course-rating" title="Rating">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" style="color:#D97706;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor" stroke="none"/></svg>
+          {{ '%.1f'|format(course.rating) }}
+        </span>
+      {% endif %}
+    </div>
+
+    {% if not owned %}
+    <button type="button"
+            class="btn btn-outline btn-sm"
+            data-cart-add="{{ course.id }}"
+            data-cart-title="{{ course.title | e }}">
+      Add to cart
+    </button>
+    {% endif %}
+  </div>
+</article>

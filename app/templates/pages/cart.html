@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Cart{% endblock %}
+
+{% block content %}
+<section class="section catalog-page fade-in">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Your Cart</h1>
+      <p class="section-subtitle">Complete a demo purchase to unlock courses permanently in My Courses.</p>
+    </div>
+    <a href="/catalog" class="section-link">Browse more →</a>
+  </div>
+
+  <div id="cartItems" style="max-width:var(--max-width); margin-inline:auto;"></div>
+
+  <div id="cartEmpty" class="empty-state" hidden>
+    <h3>Your cart is empty</h3>
+    <p>Add a course to your cart and it will appear here.</p>
+    <a href="/catalog" class="btn btn-cyan">Browse Catalog</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', async function () {
+  const container = document.getElementById('cartItems');
+  const empty     = document.getElementById('cartEmpty');
+  const ids = window.AURA_CART ? window.AURA_CART.getCart() : [];
+
+  if (!ids.length) {
+    if (empty) empty.hidden = false;
+    return;
+  }
+  if (empty) empty.hidden = true;
+
+  container.innerHTML = '<p class="text-muted text-sm">Loading your cart…</p>';
+  let html = '';
+  for (const id of ids) {
+    let product = null;
+    try {
+      const res = await fetch('/api/products/' + encodeURIComponent(id), { credentials: 'include' });
+      if (res.ok) product = await res.json();
+    } catch (_) {}
+    if (!product) {
+      html += '<div class="stat-card" style="margin-bottom: var(--space-3); display:flex; align-items:center; justify-content:space-between; gap: var(--space-4);">'
+            + '<p class="text-muted text-sm">Course #' + id + ' — no longer available.</p>'
+            + '<button type="button" class="btn btn-ghost btn-sm" data-cart-remove="' + id + '">Remove</button></div>';
+      continue;
+    }
+    html += ''
+      + '<div class="stat-card" data-cart-row="' + product.id + '" style="margin-bottom: var(--space-3); display:flex; align-items:center; justify-content:space-between; gap: var(--space-4); flex-wrap:wrap;">'
+      + '  <div>'
+      + '    <a href="/course/' + product.id + '" style="font-weight:600; color:var(--text);">' + escapeHtml(product.title) + '</a>'
+      + '    <div class="text-muted text-xs" style="margin-top:4px;">'
+      +        escapeHtml(product.category || '') + ' · ' + escapeHtml(product.level || '') + ' · '
+      +        (product.price > 0 ? '$' + Number(product.price).toFixed(2).replace(/\.00$/, '') : 'Free')
+      + '    </div>'
+      + '  </div>'
+      + '  <div style="display:flex; gap: var(--space-2); align-items:center;">'
+      + '    <button type="button" class="btn btn-ghost btn-sm" data-cart-remove="' + product.id + '">Remove</button>'
+      + '    <button type="button" class="btn btn-cyan btn-sm" data-buy-now="' + product.id + '">Complete demo purchase</button>'
+      + '  </div>'
+      + '</div>';
+  }
+  container.innerHTML = html || '';
+  if (!container.innerHTML.trim() && empty) empty.hidden = false;
+
+  container.addEventListener('click', async function (e) {
+    const removeBtn = e.target.closest('[data-cart-remove]');
+    if (removeBtn) {
+      const row = removeBtn.closest('.stat-card');
+      if (row) row.remove();
+      if (!window.AURA_CART.getCart().length) {
+        if (empty) empty.hidden = false;
+        container.innerHTML = '';
+      }
+      return;
+    }
+
+    const buyBtn = e.target.closest('[data-buy-now]');
+    if (!buyBtn) return;
+    const pid = buyBtn.getAttribute('data-buy-now');
+    buyBtn.disabled = true;
+    buyBtn.textContent = 'Processing…';
+    try {
+      const res = await window.AURA_API.post('/api/products/' + encodeURIComponent(pid) + '/purchase', { json: {} });
+      if (res.status === 401 || res.status === 403) { window.location.href = '/login?next=/cart'; return; }
+      if (res.ok) {
+        window.AURA_CART.removeFromCart(pid);
+        buyBtn.closest('.stat-card').remove();
+        if (window.AURA_UI) AURA_UI.toast(res.data && res.data.status === 'already_owned' ? 'You already own this course.' : 'Course added to My Courses.', 'success');
+        if (!window.AURA_CART.getCart().length) { empty.hidden = false; container.innerHTML = ''; }
+      } else {
+        const msg = res.data && res.data.detail ? res.data.detail : 'Purchase failed.';
+        if (window.AURA_UI) AURA_UI.toast(msg, 'error');
+        buyBtn.disabled = false;
+        buyBtn.textContent = 'Complete demo purchase';
+      }
+    } catch (err) {
+      console.error(err);
+      if (window.AURA_UI) AURA_UI.toast('Something went wrong.', 'error');
+      buyBtn.disabled = false;
+      buyBtn.textContent = 'Complete demo purchase';
+    }
+  });
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+});
+</script>
+{% endblock %}

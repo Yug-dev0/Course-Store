@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Learning Paths{% endblock %}
+
+{% block content %}
+<section class="section paths-page fade-in">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title" style="font-size: clamp(1.5rem, 2.5vw, 1.85rem);">Learning Paths</h1>
+      <p class="section-subtitle">
+        Structured, prerequisite-aware sequences from fundamentals to production mastery.
+      </p>
+    </div>
+    <a href="/catalog" class="section-link">Browse all courses →</a>
+  </div>
+
+  {% if paths %}
+  <div class="paths-grid stagger">
+    {% for path in paths %}
+    <article class="course-card fade-in">
+      <div class="course-eyebrow">
+        <span class="course-eyebrow-cat">{{ path.category or "Path" }}</span>
+        <span class="tabular">{{ path.steps|length }} courses</span>
+      </div>
+      <h3 class="course-title" style="font-size:1.0625rem;">
+        <a href="/paths/{{ path.slug }}" class="course-card-link">{{ path.title }}</a>
+      </h3>
+      <p class="course-desc">{{ path.description }}</p>
+      <div class="course-footer">
+        <span class="text-dim text-xs">Guided sequence</span>
+        <span class="text-cyan text-xs font-medium">Explore path →</span>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No learning paths yet</h3>
+    <p>Curated paths will appear here — browse the catalog in the meantime.</p>
+    <a href="/catalog" class="btn btn-outline btn-sm">Browse Catalog</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

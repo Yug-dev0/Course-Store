@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-shell fade-in">
+  <div class="dashboard-top-bar">
+    <div>
+      <div class="hero-kicker" style="margin-bottom: 6px;">Learning Workspace</div>
+      <h1 style="font-size: clamp(1.5rem, 2.5vw, 1.95rem);">
+        Welcome back{% if user and user.email %}, {{ user.email.split('@')[0] }}{% endif %}
+      </h1>
+      <p class="section-subtitle">Recommendations adapt automatically from your recent views, searches, and saved courses.</p>
+    </div>
+
+    <div class="hero-actions">
+      <button type="button" class="btn btn-primary" id="refreshBtn">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span>Refresh Recommendations</span>
+      </button>
+      <a href="/catalog" class="btn btn-outline">Browse Catalog</a>
+      <a href="/profile" class="btn btn-ghost">Reasoning</a>
+    </div>
+  </div>
+
+  <div class="dashboard-workspace">
+    <div>
+      {% with recommendation=recommendation %}
+        {% include "components/recommendation_card.html" %}
+      {% endwith %}
+
+      {% if rec_diff %}
+      <p class="text-dim text-xs" style="margin-top: var(--space-2);">
+        {% if rec_diff.added %}+{{ rec_diff.added }} new{% endif %}{% if rec_diff.added and rec_diff.removed %} · {% endif %}{% if rec_diff.removed %}−{{ rec_diff.removed }} dropped{% endif %}
+        since your last recommendation
+      </p>
+      {% endif %}
+    </div>
+
+    <aside class="dashboard-sidebar">
+      <div class="dashboard-kpi-grid">
+        <div class="stat-card">
+          <div class="stat-value">{{ stats.courses_viewed if stats else 0 }}</div>
+          <div class="stat-label">Courses Viewed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">{{ stats.recommendations if stats else 0 }}</div>
+          <div class="stat-label">Recommendations</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">{{ stats.events if stats else 0 }}</div>
+          <div class="stat-label">Actions Tracked</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value text-success">Active</div>
+          <div class="stat-label">Agent Status</div>
+        </div>
+      </div>
+
+      <div class="stat-card" id="digestSection">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: var(--space-3);">
+          <span class="text-xs font-semibold" style="text-transform:uppercase; letter-spacing:0.05em; color:var(--text-secondary);">Daily Digest</span>
+          <span class="badge" id="digestToggleState">OFF</span>
+        </div>
+
+        <label class="digest-toggle-row">
+          <span>Email daily summary</span>
+          <input type="checkbox" id="digestToggle" style="accent-color: var(--accent); width:15px; height:15px;">
+        </label>
+
+        <div style="margin-top: var(--space-3); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="digestSendNowBtn">Send me one now</button>
+          <p class="text-muted text-xs" id="digestStatus" aria-live="polite" hidden></p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="dashboard-recent" style="margin-top: var(--space-10);">
+    <div class="section-header" style="margin-bottom: var(--space-4);">
+      <div>
+        <h2 class="section-title">Recently Viewed</h2>
+        <p class="section-subtitle">Courses you opened most recently.</p>
+      </div>
+      <a href="/catalog" class="section-link">Browse catalog →</a>
+    </div>
+
+    {% if recently_viewed %}
+    <div class="course-grid stagger">
+      {% for course in recently_viewed[:8] %}
+        {% with course=course, source='recently_viewed', owned=(course.id in owned_ids) %}
+          {% include "components/course_card.html" %}
+        {% endwith %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3>No recent course views</h3>
+      <p>Open any course from the catalog — your exploration timeline appears here.</p>
+      <a href="/catalog" class="btn btn-outline btn-sm">Explore Catalog</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="dashboard-continue" style="margin-top: var(--space-10);">
+    <div class="section-header" style="margin-bottom: var(--space-4);">
+      <div>
+        <h2 class="section-title">Continue Learning</h2>
+        <p class="section-subtitle">Featured courses across the catalog.</p>
+      </div>
+      <a href="/catalog" class="section-link">View all →</a>
+    </div>
+
+    <div class="course-grid stagger">
+      {% for course in courses[:4] %}
+        {% with course=course, source='dashboard', owned=(course.id in owned_ids) %}
+          {% include "components/course_card.html" %}
+        {% endwith %}
+      {% else %}
+        <p class="text-muted">No courses available yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/pages/dashboard.js?v={{ asset_v }}"></script>
+{% endblock %}

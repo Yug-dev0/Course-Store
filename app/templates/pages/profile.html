@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+{% set prof = profile if profile is defined and profile else (user_profile if user_profile is defined and user_profile else None) %}
+{% set acts = events if events is defined and events else (activity if activity is defined and activity else (recent_events if recent_events is defined and recent_events else None)) %}
+
+<section class="section profile-page fade-in">
+
+  <div class="profile-head">
+    <div>
+      <h1 class="section-title">Learner Profile &amp; Transparency</h1>
+      <p class="profile-email">{{ user.email }}</p>
+    </div>
+    <div style="display:flex; align-items:center; gap: var(--space-3); flex-wrap:wrap;">
+      <a href="/auth/me/export" class="btn btn-outline btn-sm" download>Export my data (JSON)</a>
+      <a href="/dashboard" class="btn btn-primary btn-sm">Dashboard →</a>
+    </div>
+  </div>
+
+  <div class="stats-row profile-stats">
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.courses_viewed if stats else 0 }}</div>
+      <div class="stat-label">Courses viewed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.events if stats else 0 }}</div>
+      <div class="stat-label">Events tracked</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.recommendations if stats else 0 }}</div>
+      <div class="stat-label">Recommendations</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ prof.skill_level if prof else '—' }}</div>
+      <div class="stat-label">Inferred skill level</div>
+    </div>
+  </div>
+
+  <div class="profile-grid">
+    <div class="profile-col">
+
+      <div class="profile-panel">
+        <h2>Living profile</h2>
+
+        <div class="profile-field">
+          <div class="label">Inferred interests</div>
+          <div class="interest-tags">
+            {% if prof and prof.interests_json %}
+              {% for interest in prof.interests_json %}
+                <span class="badge badge-cyan">{{ interest }}</span>
+              {% endfor %}
+            {% else %}
+              <span class="text-dim text-sm">Explore a few courses and AURO World will infer your interests.</span>
+            {% endif %}
+          </div>
+
+          {% if interest_bars %}
+          <div style="margin-top: var(--space-4);">
+            {% for item in interest_bars %}
+            <div style="margin-top: var(--space-2);">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <span class="text-sm font-medium">{{ item.category }}</span>
+                <span class="text-dim text-xs tabular">{{ item.pct }}%</span>
+              </div>
+              <div class="aura-bar">
+                <div class="aura-bar-fill" style="width:{{ item.pct }}%;"></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="profile-field">
+          <div class="label">Skill level</div>
+          <div class="value">{{ prof.skill_level if prof else '—' }}</div>
+        </div>
+
+        <div class="profile-field">
+          <div class="label">Current intent</div>
+          <div class="value">{{ prof.intent if prof else '—' }}</div>
+        </div>
+
+        <p class="profile-explain">
+          Re-inferred from your last 50 on-platform events whenever the agent runs.
+          Only on-platform activity is used — nothing external, ever.
+        </p>
+      </div>
+
+      <div class="profile-panel">
+        <h2>Why am I seeing this?</h2>
+
+        {% if explain_run and candidate_breakdown %}
+          <p class="text-muted text-sm" style="margin-bottom: var(--space-4);">{{ strategy_explanation }}</p>
+
+          <div class="profile-field">
+            <div class="label">Current strategy</div>
+            <span class="badge badge-cyan">{{ current_strategy | replace('_', ' ') | title }}</span>
+          </div>
+
+          <div class="profile-field" style="margin-top: var(--space-4);">
+            <div class="label">How AURO World got here</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
+              {% for node in agent_node_sequence %}
+                <span class="badge">{{ node | title }}{% if not loop.last %} →{% endif %}</span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="profile-field" style="margin-top: var(--space-4);">
+            <div class="label">Score breakdown for your top recommendations</div>
+            {% for candidate in candidate_breakdown[:5] %}
+            <div style="margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-sm); background: var(--bg-subtle);">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+                <span class="text-sm font-medium" style="color:var(--text);">{{ candidate.title | default('Course #' ~ candidate.product_id) }}</span>
+                <span class="text-dim text-xs tabular">final score {{ (candidate.final_score * 100) | round | int }}%</span>
+              </div>
+              {% if candidate.breakdown %}
+              <div style="margin-top: var(--space-2);">
+                {% for factor, value in candidate.breakdown.items() %}
+                <div style="display:flex; align-items:center; gap:var(--space-2); margin-top:4px;">
+                  <span class="text-dim text-xs" style="width:92px; flex-shrink:0;">{{ factor | replace('_', ' ') | title }}</span>
+                  <div class="aura-bar" style="flex:1; background:#E2E8F0;">
+                    <div class="aura-bar-fill" style="width:{{ (value * 100) | round | int }}%;"></div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted text-sm">
+            AURO World hasn't generated a recommendation for you yet. Browse a few courses or hit
+            "Refresh Recommendations" on your dashboard, and this panel will explain the reasoning
+            once it has something to show.
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="profile-panel">
+        <h2>What AURO World noticed</h2>
+
+        {% set sig = signals if signals is defined and signals else None %}
+        {% if not sig %}
+          {% set ns = namespace(view=0, search=0, click=0, wish=0, syll=0, faq=0) %}
+          {% for e in acts or [] %}
+            {% if e.event_type == 'course_view' %}{% set ns.view = ns.view + 1 %}
+            {% elif e.event_type == 'search' %}{% set ns.search = ns.search + 1 %}
+            {% elif e.event_type == 'course_click' %}{% set ns.click = ns.click + 1 %}
+            {% elif e.event_type == 'wishlist' %}{% set ns.wish = ns.wish + 1 %}
+            {% elif e.event_type == 'syllabus_view' %}{% set ns.syll = ns.syll + 1 %}
+            {% elif e.event_type == 'faq_expand' %}{% set ns.faq = ns.faq + 1 %}
+            {% endif %}
+          {% endfor %}
+          {% set sig = {'course_view': ns.view, 'search': ns.search, 'course_click': ns.click,
+                        'wishlist': ns.wish, 'syllabus_view': ns.syll, 'faq_expand': ns.faq} %}
+        {% endif %}
+
+        <div class="signal-grid">
+          <div class="signal-chip"><span class="signal-num">{{ sig.get('course_view', 0) }}</span><span class="signal-label">Course views</span></div>
+          <div class="signal-chip"><span class="signal-num">{{ sig.get('search', 0) }}</span><span class="signal-label">Searches</span></div>
+          <div class="signal-chip"><span class="signal-num">{{ sig.get('course_click', 0) }}</span><span class="signal-label">Card clicks</span></div>
+          <div class="signal-chip"><span class="signal-num">{{ sig.get('wishlist', 0) }}</span><span class="signal-label">Wishlists</span></div>
+          <div class="signal-chip"><span class="signal-num">{{ sig.get('syllabus_view', 0) }}</span><span class="signal-label">Syllabus opens</span></div>
+          <div class="signal-chip"><span class="signal-num">{{ sig.get('faq_expand', 0) }}</span><span class="signal-label">FAQ reads</span></div>
+        </div>
+        <p class="profile-explain">All-time signals like these decide when the agent runs and what it recommends next.</p>
+      </div>
+
+      <div class="profile-panel">
+        <h2>Account</h2>
+        <div class="profile-field">
+          <div class="label">Member since</div>
+          <div class="value">{% if user.created_at %}{{ user.created_at.strftime('%B %Y') }}{% else %}—{% endif %}</div>
+        </div>
+        <div class="profile-field">
+          <div class="label">Role</div>
+          <div class="value">{{ 'Administrator' if user.is_admin else 'Member' }}</div>
+        </div>
+        <div class="profile-field">
+          <div class="label">Email</div>
+          <div class="value">{{ user.email }}</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="profile-panel">
+      <h2>Latest recommendation</h2>
+      {% if recommendation %}
+        {% with recommendation=recommendation, rec_id=recommendation.id %}
+          {% include "components/recommendation_card.html" %}
+        {% endwith %}
+      {% else %}
+        <div class="empty-state">
+          <h3>No recommendation yet</h3>
+          <p>Browse a few courses — the agent will write your first narrative.</p>
+          <a href="/catalog" class="btn btn-outline btn-sm">Browse Catalog</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="activity-section">
+    <h2 class="section-title">Recent activity</h2>
+    <p class="profile-sub">How AURO World sees your last events — in plain language.</p>
+
+    {% if acts %}
+    <div class="activity-list">
+      {% for e in acts[:12] %}
+        {% set p = e.payload_json or {} %}
+        <div class="activity-item">
+          <div class="activity-main">
+            <span class="event-type">{{ e.event_type }}</span>
+            <span class="activity-desc">
+              {%- if e.event_type == 'search' -%}
+                Searched for “{{ p.get('query', '…') }}”
+              {%- elif e.event_type == 'course_view' -%}
+                Viewed “{{ p.get('title', 'a course') }}”
+              {%- elif e.event_type == 'course_click' -%}
+                Clicked “{{ p.get('title', 'a course') }}”
+              {%- elif e.event_type == 'wishlist' -%}
+                Saved “{{ p.get('title', 'a course') }}” to wishlist
+              {%- elif e.event_type == 'syllabus_view' -%}
+                Expanded the syllabus of “{{ p.get('title', 'a course') }}”
+              {%- elif e.event_type == 'faq_expand' -%}
+                Read FAQ: “{{ p.get('question', '…') }}”
+              {%- elif e.event_type == 'instructor_view' -%}
+                Checked the instructor of “{{ p.get('title', 'a course') }}”
+              {%- elif e.event_type == 'time_on_page' -%}
+                Spent {{ p.get('time_spent_seconds', 0) }}s on {{ p.get('url', 'a page') }}
+              {%- elif e.event_type == 'page_view' -%}
+                Visited {{ p.get('url', 'a page') }}
+              {%- elif e.event_type == 'rec_click' -%}
+                Clicked a recommended course
+              {%- elif e.event_type == 'rec_dismiss' -%}
+                Dismissed a recommendation
+              {%- elif e.event_type == 'course_impression' -%}
+                Saw “{{ p.get('title', 'a course') }}” in your recommendations
+              {%- elif e.event_type == 'not_interested' -%}
+                Marked “{{ p.get('title', 'a course') }}” as not interested
+              {%- elif e.event_type == 'enroll_preview' -%}
+                Previewed enrollment for “{{ p.get('title', 'a course') }}”
+              {%- elif e.event_type == 'wishlist_remove' -%}
+                Removed “{{ p.get('title', 'a course') }}” from your wishlist
+              {%- elif e.event_type == 'share' -%}
+                Shared “{{ p.get('title', 'a course') }}”
+              {%- elif e.event_type == 'cart_add' -%}
+                Added “{{ p.get('title', 'a course') }}” to cart
+              {%- elif e.event_type == 'cart_remove' -%}
+                Removed “{{ p.get('title', 'a course') }}” from cart
+              {%- elif e.event_type == 'purchase' -%}
+                Purchased “{{ p.get('title', 'a course') }}”
+              {%- else -%}
+                {{ e.event_type }}
+              {%- endif -%}
+            </span>
+          </div>
+          <span class="event-time">{{ e.created_at.strftime('%b %d, %H:%M') }}</span>
+        </div>
+      {% endfor %}
+    </div>
+    <p class="activity-note">Showing your most recent events.</p>
+    {% else %}
+      <div class="empty-state">
+        <h3>No activity yet</h3>
+        <p>Your views, searches and clicks will appear here as AURO World observes them.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <div style="max-width:var(--max-width); margin: var(--space-8) auto 0; padding-top: var(--space-5); border-top: 1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+    <span class="text-xs text-dim">Deactivating signs you out across all sessions and disables future logins.</span>
+    <button type="button" class="btn btn-danger btn-sm" id="deactivateAccountBtn">
+      Deactivate my account
+    </button>
+  </div>
+
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.marked && window.DOMPurify) {
+    document.querySelectorAll('.rec-narrative').forEach(function (el) {
+      if (el.dataset.rendered) return;
+      el.dataset.rendered = '1';
+      var raw = el.textContent.trim();
+      if (!raw) return;
+      el.innerHTML = DOMPurify.sanitize(marked.parse(raw));
+    });
+  }
+
+  var deactivateBtn = document.getElementById('deactivateAccountBtn');
+  if (deactivateBtn) {
+    deactivateBtn.addEventListener('click', async function () {
+      if (!confirm('This will deactivate your account and log you out everywhere. Continue?')) return;
+      const result = await window.AURA_API.post('/auth/me/deactivate');
+      if (result.ok) {
+        window.location.href = '/';
+      }
+    });
+  }
+});
+</script>
+{% endblock %}
