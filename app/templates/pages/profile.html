@@ -51,7 +51,7 @@
                 <span class="badge badge-cyan">{{ interest }}</span>
               {% endfor %}
             {% else %}
-              <span class="text-dim text-sm">Explore a few courses and AURO World will infer your interests.</span>
+              <span class="text-dim text-sm">Explore a few courses and Course Store will infer your interests.</span>
             {% endif %}
           </div>
 
@@ -100,7 +100,7 @@
           </div>
 
           <div class="profile-field" style="margin-top: var(--space-4);">
-            <div class="label">How AURO World got here</div>
+            <div class="label">How Course Store got here</div>
             <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
               {% for node in agent_node_sequence %}
                 <span class="badge">{{ node | title }}{% if not loop.last %} →{% endif %}</span>
@@ -133,7 +133,7 @@
           </div>
         {% else %}
           <p class="text-muted text-sm">
-            AURO World hasn't generated a recommendation for you yet. Browse a few courses or hit
+            Course Store hasn't generated a recommendation for you yet. Browse a few courses or hit
             "Refresh Recommendations" on your dashboard, and this panel will explain the reasoning
             once it has something to show.
           </p>
@@ -141,7 +141,7 @@
       </div>
 
       <div class="profile-panel">
-        <h2>What AURO World noticed</h2>
+        <h2>What Course Store noticed</h2>
 
         {% set sig = signals if signals is defined and signals else None %}
         {% if not sig %}
@@ -206,7 +206,7 @@
 
   <div class="activity-section">
     <h2 class="section-title">Recent activity</h2>
-    <p class="profile-sub">How AURO World sees your last events — in plain language.</p>
+    <p class="profile-sub">How Course Store sees your last events — in plain language.</p>
 
     {% if acts %}
     <div class="activity-list">
@@ -267,7 +267,7 @@
     {% else %}
       <div class="empty-state">
         <h3>No activity yet</h3>
-        <p>Your views, searches and clicks will appear here as AURO World observes them.</p>
+        <p>Your views, searches and clicks will appear here as Course Store observes them.</p>
       </div>
     {% endif %}
   </div>

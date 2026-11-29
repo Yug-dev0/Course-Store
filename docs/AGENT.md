@@ -1,4 +1,4 @@
-# AURA CourseStore — LangGraph Recommendation Agent Specification
+# Course Store — LangGraph Recommendation Agent Specification
 
 The recommendation engine is orchestrated as a compiled **7-node LangGraph state machine** (`app/agent/graph_v2.py`) equipped with self-correction, query refinement, and narrative grounding validation.
 
@@ -27,7 +27,7 @@ graph TD
 
 ## 📊 State Schema (`AgentState`)
 
-The state passed through all nodes in the graph is defined in [`app/agent/state_v2.py`](file:///e:/Projects/aura-coursestore/app/agent/state_v2.py):
+The state passed through all nodes in the graph is defined in [`app/agent/state_v2.py`](../app/agent/state_v2.py):
 
 ```python
 class AgentState(TypedDict):
@@ -127,7 +127,7 @@ class AgentState(TypedDict):
 
 ## ⚡ Inference Configuration (Groq)
 
-Model configuration is managed dynamically in [`app/config.py`](file:///e:/Projects/aura-coursestore/app/config.py):
+Model configuration is managed dynamically in [`app/config.py`](../app/config.py):
 
 | Setting | Default Model | Responsibility |
 |---|---|---|

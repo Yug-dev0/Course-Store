@@ -1,8 +1,8 @@
-# AURO World
+# Course Store
 
 > **Behavior-aware learning intelligence and agentic course recommendation platform powered by FastAPI, LangGraph, ChromaDB, BM25, and Groq.**
 
-AURO World observes real-time learner interactions—course views, searches, syllabus expansions, FAQ reads, dwell time, wishlists, and cart activity—and translates those signals into **explainable, prerequisite-checked course recommendations** through a deterministic **7-node LangGraph workflow**.
+Course Store observes real-time learner interactions—course views, searches, syllabus expansions, FAQ reads, dwell time, wishlists, and cart activity—and translates those signals into **explainable, prerequisite-checked course recommendations** through a deterministic **7-node LangGraph workflow**.
 
 ---
 

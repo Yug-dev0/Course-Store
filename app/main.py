@@ -131,10 +131,10 @@ def recommendation_to_dict(rec: Optional[Recommendation]) -> Optional[Dict[str, 
 # _get_explain_for_rec touches the database.
 # ============================================================
 STRATEGY_EXPLANATIONS = {
-    "cold_start": "You're just getting started, so AURO World is showing a broad mix of popular courses while it learns what you're into.",
-    "progression": "You've been consistently engaging with one topic area, so AURO World is going deeper into that path.",
-    "explorer": "You've been browsing a wide range of topics, so AURO World is surfacing variety rather than narrowing in.",
-    "balanced": "AURO World is balancing a few different interest areas it's picked up from your activity.",
+    "cold_start": "You're just getting started, so Course Store is showing a broad mix of popular courses while it learns what you're into.",
+    "progression": "You've been consistently engaging with one topic area, so Course Store is going deeper into that path.",
+    "explorer": "You've been browsing a wide range of topics, so Course Store is surfacing variety rather than narrowing in.",
+    "balanced": "Course Store is balancing a few different interest areas it's picked up from your activity.",
 }
 AGENT_NODE_SEQUENCE = ["analyze", "retrieve", "grade", "refine", "generate", "validate", "persist"]
 
@@ -483,7 +483,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="AURO World — Agentic Course Recommendation System",
+    title="Course Store — Agentic Course Recommendation System",
     description="Educational course platform with LangGraph self-correcting agent and Groq LLM inference.",
     version="1.0.0",
     lifespan=lifespan,

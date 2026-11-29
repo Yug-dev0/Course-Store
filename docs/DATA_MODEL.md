@@ -1,6 +1,6 @@
-# AURA CourseStore — Data Models & Schemas
+# Course Store — Data Models & Schemas
 
-AURA CourseStore maintains structured operational data across relational SQL tables (supporting both SQLite and PostgreSQL) and high-dimensional semantic course representations in ChromaDB.
+Course Store maintains structured operational data across relational SQL tables (supporting both SQLite and PostgreSQL) and high-dimensional semantic course representations in ChromaDB.
 
 ---
 

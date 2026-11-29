@@ -1,6 +1,6 @@
-# AURA CourseStore — System Architecture
+# Course Store — System Architecture
 
-AURA CourseStore is an agentic, behavior-aware educational course recommendation platform. It transforms browser-level interactions (clicks, dwell time, searches, views, syllabus interactions) into real-time, explainable recommendation narratives using a 7-node LangGraph state machine, hybrid retrieval (ChromaDB + BM25), and Groq ultra-fast LLM inference.
+Course Store is an agentic, behavior-aware educational course recommendation platform. It transforms browser-level interactions (clicks, dwell time, searches, views, syllabus interactions) into real-time, explainable recommendation narratives using a 7-node LangGraph state machine, hybrid retrieval (ChromaDB + BM25), and Groq ultra-fast LLM inference.
 
 ---
 
